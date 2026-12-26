@@ -51,6 +51,7 @@ jobs:
       - name: Generate Android launcher icons and dark theme
         working-directory: /tmp/momentum-app
         run: |
+          python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y -qq python3-pil
           python3 - << 'PY'
           import os
           from PIL import Image

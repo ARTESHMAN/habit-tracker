@@ -1,116 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark" data-radius="sharp">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Momentum — Dark Editorial Personal Productivity OS & RPG Progression Engine." />
-  <meta name="theme-color" content="#08090B" />
-  <title>Momentum — Personal OS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/variables.css?v=8" />
-  <link rel="stylesheet" href="./css/base.css?v=8" />
-  <link rel="stylesheet" href="./css/layout.css?v=8" />
-  <link rel="stylesheet" href="./css/components.css?v=8" />
-  <link rel="stylesheet" href="./css/responsive.css?v=8" />
-</head>
-<body>
-  <div class="app-shell">
-    <!-- Left Architectural Rail -->
-    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
-      <div class="sidebar-brand">
-        <div class="brand-mark" aria-hidden="true">M<span>.</span></div>
-        <div class="brand-info">
-          <span id="sidebar-app-name" class="brand-name truncate">Momentum</span>
-          <span class="brand-sub">PERSONAL OS</span>
-        </div>
-        <button type="button" id="btn-sidebar-collapse" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
-          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-      </div>
-
-      <nav id="sidebar-nav" class="sidebar-nav"></nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-xp" id="sidebar-xp-box" role="button" tabindex="0" title="Open RPG Profile">
-          <div class="sb-level-pill" id="sb-level-pill">01</div>
-          <div class="sidebar-xp-details">
-            <div class="sidebar-xp-top">
-              <strong id="sb-level" class="truncate">Lv. 1</strong>
-              <span id="sb-xp-text" class="mono text-muted">0/100</span>
-            </div>
-            <div class="xp-hairline">
-              <div id="sb-xp-bar" class="xp-hairline-fill" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
-
-    <!-- Main Open Canvas -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" id="btn-mobile-menu" class="btn-icon mobile-menu-btn" aria-label="Open menu">
-            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/></svg>
-          </button>
-          <span class="topbar-crumb">MOMENTUM</span>
-          <span class="topbar-slash" aria-hidden="true">/</span>
-          <span id="topbar-title" class="topbar-title">Dashboard</span>
-          <span class="topbar-sep" aria-hidden="true"></span>
-          <span id="topbar-date" class="topbar-date mono"></span>
-        </div>
-
-        <div class="topbar-right">
-          <button type="button" id="btn-quick-undo" class="btn btn-ghost btn-sm hidden" title="Undo last change">Undo</button>
-          <button type="button" id="btn-quick-reminders" class="btn-icon" title="Reminders" aria-label="Reminders">
-            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          </button>
-          <button type="button" id="btn-quick-focus" class="btn btn-ghost btn-sm topbar-focus-btn" title="Focus Timer (F)" aria-label="Focus Timer">
-            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>
-            <span class="btn-label">Focus</span>
-          </button>
-          <button type="button" id="btn-quick-add-task" class="btn btn-primary btn-sm topbar-add-btn" title="New Quest (N)" aria-label="New Quest">
-            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-            <span class="btn-label-full">New Quest</span>
-            <span class="btn-label-short">Quest</span>
-          </button>
-        </div>
-      </header>
-
-      <main id="view-container" class="view-container" tabindex="-1"></main>
-    </div>
-  </div>
-
-  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Quick navigation"></nav>
-
-  <div id="modal-root"></div>
-  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-  <noscript>
-    <div style="padding:24px;color:#F4F5F7;background:#0D0F14;font-family:sans-serif">
-      Momentum requires JavaScript enabled in your browser.
-    </div>
-  </noscript>
-
-  <script>
-    if (window.location.protocol === "file:") {
-      window.addEventListener("DOMContentLoaded", function () {
-        var c = document.getElementById("view-container");
-        if (c && !c.innerHTML.trim()) {
-          c.innerHTML = '<div style="max-width:520px;margin:72px auto;padding:24px;border:1px solid rgba(255,255,255,.08);background:#0E1014;color:#F4F5F7;font-family:system-ui">' +
-            '<h2 style="margin-bottom:8px">Local Server Required</h2>' +
-            '<p style="color:#9BA1AE;line-height:1.6">Open Momentum via GitHub Pages or run <code>python3 -m http.server</code> in this directory.</p></div>';
-        }
-      });
-    }
-  </script>
-  <script type="module" src="./js/app.js?v=6"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Momentum 2.0 — Personal Operating System & RPG Progression Engine" />
+    <meta name="theme-color" content="#08090B" />
+    <title>Momentum — Personal OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

@@ -1,89 +1,75 @@
-# Momentum — Personal Operating System
+# Momentum 2.0 — Personal Operating System
 
-A zero-dependency, offline-first **Personal Operating System** built with Vanilla HTML, CSS, and ES Modules. Combines the clarity of Linear/Notion with an anti-abuse RPG progression engine, dual Gregorian/Jalali calendar, smart study scheduler, habit tracking, focus timer, analytics, and personal journaling.
+A modern, offline-first **Personal Operating System & RPG Progression Engine** built with **React 19, TypeScript (strict), Vite, Tailwind CSS v4, Zustand, Recharts, Motion, and Lucide Icons**, plus an **optional FastAPI + SQLAlchemy + OpenAI-compatible/Ollama AI backend** in `server/`.
 
-**No frameworks. No build step. No mandatory backend. Works directly on GitHub Pages.**
-
----
-
-## Modules
-
-- **Dashboard**: Customizable widget overview with daily progress, remaining capacity, priority tasks, upcoming deadlines, habits today, daily quests, focus stats, XP/level, and weekly progress chart.
-- **Tasks & Deadlines**: Create, edit, archive, and delete tasks with priorities (P1–P4), categories, start dates, deadlines, estimated vs. actual time, subtasks, dependencies, recurrence (`daily`/`weekly`/`monthly`), notes, search/filtering, and **List + drag-and-drop Kanban** views.
-- **Habit Engine**: Daily, weekly target, monthly target, and custom weekday habits. Supports binary, quantity, and time-based tracking, pause state, real consecutive & best streak math, 30-day success rates, notes, and 12-week heatmaps.
-- **Smart Planner**: Pure half-hour integer scheduling engine that respects task priorities, deadlines, dependencies, per-weekday capacities, date overrides (including `0h` unavailable days), blocking calendar events, locked sessions, configurable breaks, and work hours. Preserves **all completed & locked sessions**, warns explicitly on impossible schedules, explains every decision, and supports rescheduling missed sessions.
-- **Calendar**: **Month, Week, and Day** views with built-in **Gregorian & Jalali (Solar Hijri)** dual display and toggle, one-off & recurring events, drag-and-drop rescheduling, filtering, day inspection, capacity overrides, and RFC 5545 `.ics` export.
-- **Focus Engine**: Persistent Pomodoro (`Focus` / `Short Break` / `Long Break`) & Stopwatch modes that keep ticking across view changes, link to active tasks to log real study time, track distractions, play Web Audio completion chimes, support fullscreen mode, and record session history.
-- **RPG Progression**: Global XP, level curve, skill-specific XP, daily/weekly/monthly quests, achievements, Boss Fights for major goals, streak bonuses, and an **idempotent anti-abuse XP ledger** with daily caps so toggling tasks cannot farm duplicate XP.
-- **Skills & Learning**: Custom skills, current/target levels, prerequisites, learning roadmaps, external resources, linked tasks/projects, and study time tracking.
-- **Projects**: Status management (`active`, `on_hold`, `completed`, `archived`), deadlines, milestones, linked tasks, progress bars, and tracked time.
-- **Goals**: Monthly, quarterly, and yearly goals with milestones, dependencies, linked projects/skills, and deadline warnings.
-- **Analytics**: Day / Week / Month / Year reports comparing periods, study & focus trend chart, workload by category, 12-week productivity heatmap, skill progression, planned vs. actual time, and **CSV + JSON export**.
-- **Journal & Knowledge Base**: Daily journal, weekly/monthly reviews, personal notes linked to tasks/projects, tags, mood tracking, wins/reflections, and full-text search.
-- **Settings & Data Center**: Themes (`Dark`, `Midnight`, `Forest`, `Light`), accent color presets, **English (LTR) & Persian (RTL)** language support, Gregorian/Jalali calendar preference, 12/24h clock, sound & notification preferences, customizable XP rules, integrity checks, JSON import **with preview**, auto-backups, and optional Firebase sync with conflict detection.
+- **Live Web App (GitHub Pages):** https://arteshman.github.io/habit-tracker/
+- **Android APK (direct install):** https://github.com/ARTESHMAN/habit-tracker/releases/download/android-latest/Momentum.apk
 
 ---
 
 ## Architecture
 
 ```text
-habit-tracker-main/
-├── index.html          # App shell & navigation
-├── manifest.json       # PWA manifest
-├── sw.js               # Offline Service Worker
-├── css/                # variables, base, layout, components, responsive
-├── js/
-│   ├── app.js          # ES Module bootstrap, router, shared rewards, shortcuts
-│   ├── core/           # constants, events, schema, migrations, storage, state, i18n
-│   ├── utils/          # date (Gregorian↔Jalali), format, dom
-│   ├── services/       # backup (JSON/CSV), export (.ics), sync (Firebase), notifications, audio
-│   ├── engine/         # planner, habits, rpg (pure testable logic)
-│   └── modules/        # 13 independent UI modules
-└── tests/              # Automated Node.js unit tests (zero dependencies)
+├── src/
+│   ├── core/          # constants, schema v4, zero-loss migrations (v2/v3 -> v4), Gregorian↔Jalali date math, i18n
+│   ├── engine/        # pure TypeScript business logic: planner, habits, rpg (idempotent XP)
+│   ├── services/      # export (.ics / JSON / CSV), audio chimes, optional AI proxy client
+│   ├── store/         # Zustand store with undo stack & safe localStorage persistence
+│   ├── components/    # AppShell, editorial UI primitives, TaskModal
+│   ├── views/         # 14 views (Dashboard, Tasks, Habits, Planner, Calendar, Focus, Projects, Goals, Skills, RPG, Analytics, Journal, AI Assistant, Settings)
+│   └── styles/        # Tailwind CSS v4 + Obsidian Editorial design tokens
+├── server/            # Optional FastAPI + SQLAlchemy + Ollama/OpenAI-compatible AI proxy (Docker-ready)
+├── public/            # PWA manifest, service worker, PNG app icons
+├── tests/             # Vitest unit tests
+└── .github/workflows/ # GitHub Pages deploy + Capacitor 7 Android APK builder
 ```
 
 ---
 
-## Backward Compatibility & Data Safety
+## Zero-Loss Data Migration
 
-- Existing legacy data stored under `localStorage["study_habit_planner_v2"]` is **automatically migrated** to schema v3 (`momentum_os_v3`) on first load.
-- An untouched pre-migration snapshot is saved under `momentum_backup_pre_v3`.
-- Deleting items supports **Undo** from the topbar or toast notification.
-- JSON imports validate structure and show a **preview summary** before overwriting local data.
-- **Firebase Security Notice**: Optional Firebase sync is completely unnecessary for local use. A Sync Path Key is **not** authentication — configure Firebase Authentication and Database Security Rules before syncing sensitive data.
+On boot, Momentum 2.0 automatically checks (in order):
+1. `momentum_os_v4`
+2. `momentum_os_v3` (previous ES Modules version — saved to `momentum_backup_pre_v4`)
+3. `study_habit_planner_v2` (original legacy version — saved to `momentum_backup_pre_v4`)
+
+All tasks, deadlines, completed sessions, locked sessions, habit histories, XP ledgers, and capacities migrate cleanly without data loss.
 
 ---
 
-## Quick Start
-
-ES Modules require an HTTP origin (GitHub Pages or any local server):
+## Local Development
 
 ```bash
-python3 -m http.server 8000
-# Open http://localhost:8000
+npm install
+npm run dev        # Start Vite dev server
+npm run typecheck  # Strict TypeScript check
+npm run lint       # ESLint check
+npm test           # Vitest unit tests
+npm run build      # Production build -> dist/
 ```
-
-Or deploy directly via **GitHub Pages** (`Settings → Pages → Deploy from branch`).
-
-### Keyboard Shortcuts
-
-- `n` — New Task / Deadline
-- `g` — Dashboard
-- `t` — Tasks
-- `c` — Calendar
-- `f` — Focus Timer
 
 ---
 
-## Running Automated Tests
+## Optional FastAPI & AI Backend (`server/`)
+
+The frontend works **100% offline without any backend or API key**. When you want LLM-powered natural language habit parsing, goal-to-plan generation, and weekly schedule audits:
 
 ```bash
-node tests/run-tests.mjs
+cd server
+cp .env.example .env
+# Edit AI_BASE_URL / AI_MODEL / AI_API_KEY (supports local Ollama or any OpenAI-compatible API)
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Tests cover legacy v2 migration & storage integrity, Gregorian↔Jalali conversions & leap years, smart scheduling engine constraints, habit streaks & schedules, idempotent anti-abuse RPG XP, and RFC 5545 `.ics` export.
+Then enter `http://localhost:8000` (or your hosted HTTPS URL) under **Settings → Optional FastAPI / AI Backend**. API keys stay strictly on the server and are never exposed in frontend code.
 
 ---
+
+## Deployment
+
+- **GitHub Pages:** `.github/workflows/deploy-pages.yml` automatically builds `dist/` and deploys on push to `main`.
+- **Android APK:** `.github/workflows/build-apk.yml` bundles `dist/` into a Capacitor 7 offline Android APK with dark system bars and Android 15/16 edge-to-edge inset padding, publishing `Momentum.apk` to the `android-latest` GitHub Release.
 
 ## License
 

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/momentum.db
+server/__pycache__/
+server/.env
+.DS_Store
+*.log
+*.apk
+test-results/
+playwright-report/

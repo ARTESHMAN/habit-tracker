@@ -1,59 +1,90 @@
-# 🚀 Momentum - Personal Progression Engine
+# Momentum — Personal Operating System
 
-![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)
+A zero-dependency, offline-first **Personal Operating System** built with Vanilla HTML, CSS, and ES Modules. Combines the clarity of Linear/Notion with an anti-abuse RPG progression engine, dual Gregorian/Jalali calendar, smart study scheduler, habit tracking, focus timer, analytics, and personal journaling.
 
-Momentum is a highly customizable, client-side web application designed to gamify your life. Whether you are a student, developer, researcher, or fitness enthusiast, Momentum acts as your Personal RPG Operating System. 
-
-It tracks your habits, manages your focus timer, builds your custom skill trees, and fights "bosses" based on your real-life progress.
-
-**No backend. No databases. No sign-ups.** All your data is stored securely in your browser's `localStorage`.
+**No frameworks. No build step. No mandatory backend. Works directly on GitHub Pages.**
 
 ---
 
-## ✨ Features
+## Modules
 
-- **🎮 RPG Progression System:** Earn XP, level up, and maintain streaks by completing daily quests.
-- **🛠️ 100% Customizable:** Create your own categories, skill trees, roadmap, and custom boss fights directly from the UI.
-- **⏱️ Built-in Focus Timer:** Pomodoro-style focus sessions that automatically reward you with XP and log your study hours.
-- **📊 Dynamic Analytics:** Generate visual heatmaps, weekly progress charts, and stats using pure CSS (No external charting libraries).
-- **🎨 Theming:** Adjust the app's name, primary/secondary neon colors, and border radius to fit your style.
-- **🔒 Privacy First:** Your data never leaves your device. Features built-in one-click JSON Import/Export for manual backups.
-
----
-
-## 🚀 Quick Start (Zero Setup)
-
-Since Momentum is entirely client-side, you can host your own instance in less than 2 minutes using GitHub Pages:
-
-1. **Fork** this repository.
-2. Go to your repository **Settings** > **Pages**.
-3. Under *Build and deployment*, set the Source to **Deploy from a branch** and choose the `main` branch.
-4. Click **Save**.
-5. Wait 1-2 minutes and open your generated GitHub Pages URL!
-
-*Alternatively, simply download the source code and open `index.html` in any modern web browser.*
+- **Dashboard**: Customizable widget overview with daily progress, remaining capacity, priority tasks, upcoming deadlines, habits today, daily quests, focus stats, XP/level, and weekly progress chart.
+- **Tasks & Deadlines**: Create, edit, archive, and delete tasks with priorities (P1–P4), categories, start dates, deadlines, estimated vs. actual time, subtasks, dependencies, recurrence (`daily`/`weekly`/`monthly`), notes, search/filtering, and **List + drag-and-drop Kanban** views.
+- **Habit Engine**: Daily, weekly target, monthly target, and custom weekday habits. Supports binary, quantity, and time-based tracking, pause state, real consecutive & best streak math, 30-day success rates, notes, and 12-week heatmaps.
+- **Smart Planner**: Pure half-hour integer scheduling engine that respects task priorities, deadlines, dependencies, per-weekday capacities, date overrides (including `0h` unavailable days), blocking calendar events, locked sessions, configurable breaks, and work hours. Preserves **all completed & locked sessions**, warns explicitly on impossible schedules, explains every decision, and supports rescheduling missed sessions.
+- **Calendar**: **Month, Week, and Day** views with built-in **Gregorian & Jalali (Solar Hijri)** dual display and toggle, one-off & recurring events, drag-and-drop rescheduling, filtering, day inspection, capacity overrides, and RFC 5545 `.ics` export.
+- **Focus Engine**: Persistent Pomodoro (`Focus` / `Short Break` / `Long Break`) & Stopwatch modes that keep ticking across view changes, link to active tasks to log real study time, track distractions, play Web Audio completion chimes, support fullscreen mode, and record session history.
+- **RPG Progression**: Global XP, level curve, skill-specific XP, daily/weekly/monthly quests, achievements, Boss Fights for major goals, streak bonuses, and an **idempotent anti-abuse XP ledger** with daily caps so toggling tasks cannot farm duplicate XP.
+- **Skills & Learning**: Custom skills, current/target levels, prerequisites, learning roadmaps, external resources, linked tasks/projects, and study time tracking.
+- **Projects**: Status management (`active`, `on_hold`, `completed`, `archived`), deadlines, milestones, linked tasks, progress bars, and tracked time.
+- **Goals**: Monthly, quarterly, and yearly goals with milestones, dependencies, linked projects/skills, and deadline warnings.
+- **Analytics**: Day / Week / Month / Year reports comparing periods, study & focus trend chart, workload by category, 12-week productivity heatmap, skill progression, planned vs. actual time, and **CSV + JSON export**.
+- **Journal & Knowledge Base**: Daily journal, weekly/monthly reviews, personal notes linked to tasks/projects, tags, mood tracking, wins/reflections, and full-text search.
+- **Settings & Data Center**: Themes (`Dark`, `Midnight`, `Forest`, `Light`), accent color presets, **English (LTR) & Persian (RTL)** language support, Gregorian/Jalali calendar preference, 12/24h clock, sound & notification preferences, customizable XP rules, integrity checks, JSON import **with preview**, auto-backups, and optional Firebase sync with conflict detection.
 
 ---
 
-## 📂 Project Structure
+## Architecture
 
-A clean, dependency-free architecture:
-- `index.html` - The main application structure and UI layout.
-- `style.css` - Custom styling, CSS grid heatmaps, and glassmorphism effects.
-- `script.js` - Core logic, state management, UI rendering, and localStorage handling.
-
-*No npm, no Node.js, no build steps required.*
+```text
+habit-tracker-main/
+├── index.html          # App shell & navigation
+├── manifest.json       # PWA manifest
+├── sw.js               # Offline Service Worker
+├── css/                # variables, base, layout, components, responsive
+├── js/
+│   ├── app.js          # ES Module bootstrap, router, shared rewards, shortcuts
+│   ├── core/           # constants, events, schema, migrations, storage, state, i18n
+│   ├── utils/          # date (Gregorian↔Jalali), format, dom
+│   ├── services/       # backup (JSON/CSV), export (.ics), sync (Firebase), notifications, audio
+│   ├── engine/         # planner, habits, rpg (pure testable logic)
+│   └── modules/        # 13 independent UI modules
+└── tests/              # Automated Node.js unit tests (zero dependencies)
+```
 
 ---
 
+## Backward Compatibility & Data Safety
+
+- Existing legacy data stored under `localStorage["study_habit_planner_v2"]` is **automatically migrated** to schema v3 (`momentum_os_v3`) on first load.
+- An untouched pre-migration snapshot is saved under `momentum_backup_pre_v3`.
+- Deleting items supports **Undo** from the topbar or toast notification.
+- JSON imports validate structure and show a **preview summary** before overwriting local data.
+- **Firebase Security Notice**: Optional Firebase sync is completely unnecessary for local use. A Sync Path Key is **not** authentication — configure Firebase Authentication and Database Security Rules before syncing sensitive data.
+
 ---
 
-## 👨‍💻 Author
+## Quick Start
 
-**Ali Moghaddam**  
-*Computer Engineering @ Amirkabir University of Technology*  
+ES Modules require an HTTP origin (GitHub Pages or any local server):
 
-If you like this project, feel free to give it a ⭐️ and fork it to build your own progression system!
+```bash
+python3 -m http.server 8000
+# Open http://localhost:8000
+```
+
+Or deploy directly via **GitHub Pages** (`Settings → Pages → Deploy from branch`).
+
+### Keyboard Shortcuts
+
+- `n` — New Task / Deadline
+- `g` — Dashboard
+- `t` — Tasks
+- `c` — Calendar
+- `f` — Focus Timer
+
+---
+
+## Running Automated Tests
+
+```bash
+node tests/run-tests.mjs
+```
+
+Tests cover legacy v2 migration & storage integrity, Gregorian↔Jalali conversions & leap years, smart scheduling engine constraints, habit streaks & schedules, idempotent anti-abuse RPG XP, and RFC 5545 `.ics` export.
+
+---
+
+## License
+
+MIT

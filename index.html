@@ -1,183 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Planner & Habit Tracker</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <meta name="description" content="Momentum — Personal Operating System for habits, tasks, study planning, calendar, focus tracking, skills, goals, analytics, journaling, and RPG progression." />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Momentum — Personal OS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-size='56' fill='white' font-family='sans-serif' font-weight='bold'>M</text></svg>" />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
 </head>
 <body>
-  <div class="app-container">
-    <!-- Top Header -->
-    <header class="app-header">
-      <div class="brand">
-        <h1>📚 Study Planner &amp; Habit Tracker</h1>
-        <p id="header-summary">0 Deadlines • 0 Study Sessions Remaining</p>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop & Mobile Drawer) -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div class="brand-info">
+          <span id="sidebar-app-name" class="brand-name truncate">Momentum</span>
+          <span class="brand-sub">Personal OS</span>
+        </div>
       </div>
-      <div class="header-actions">
-        <button type="button" id="btn-open-sync" class="btn btn-dark">
-          🔄 Sync Devices
-        </button>
-        <button type="button" id="btn-export-ics" class="btn btn-dark">
-          📅 Export to Calendar (.ics)
-        </button>
-      </div>
-    </header>
 
-    <!-- Collapsible Cloud Sync Panel (Laptop, Tablet & Mobile) -->
-    <section id="sync-panel" class="card sync-card hidden">
-      <div class="card-header">
-        <h2>☁️ Cross-Device Sync (Laptop, Tablet &amp; Mobile)</h2>
-        <span id="sync-status" class="sync-status">Not connected</span>
-      </div>
-      <p class="helper-text">
-        Enter a free Firebase Realtime Database URL and a personal Sync Key on your laptop, tablet, and phone to sync automatically, or copy/paste a backup code below.
-      </p>
-      <div class="sync-grid">
-        <input
-          type="url"
-          id="firebase-url"
-          placeholder="https://your-project-default-rtdb.firebaseio.com"
-        />
-        <input
-          type="text"
-          id="sync-key"
-          placeholder="Secret Sync Key (e.g. ali-deadlines)"
-        />
-        <button type="button" id="btn-cloud-push" class="btn btn-neon">
-          ⬆️ Save to Cloud
-        </button>
-        <button type="button" id="btn-cloud-pull" class="btn btn-dark">
-          ⬇️ Load from Cloud
-        </button>
-      </div>
-      <div class="sync-backup-row">
-        <button type="button" id="btn-copy-json" class="btn btn-outline">
-          📋 Copy Sync Code
-        </button>
-        <button type="button" id="btn-paste-json" class="btn btn-outline">
-          📥 Paste Sync Code
-        </button>
-      </div>
-    </section>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
 
-    <!-- Main 4-Panel Dashboard Grid -->
-    <main class="dashboard-grid">
-      <!-- 1. Deadlines Manager -->
-      <section class="card">
-        <div class="card-header">
-          <h2>⏳ Deadlines (<span id="deadline-count">0</span>)</h2>
-          <button type="button" id="btn-generate-plan" class="btn btn-neon-sm">
-            ⚡ Auto-Build 2-Week Study Plan
+      <div class="sidebar-footer">
+        <div class="sidebar-xp" id="sidebar-xp-box">
+          <div class="sidebar-xp-top">
+            <strong id="sb-level">Lv. 1</strong>
+            <span id="sb-xp-text" class="text-muted tabular">0 / 100 XP</span>
+          </div>
+          <div class="progress-bar">
+            <div id="sb-xp-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-mobile-menu" class="btn-icon mobile-menu-btn" aria-label="Open menu">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
+          <span id="topbar-title" class="topbar-title">Dashboard</span>
+          <span id="topbar-date" class="topbar-date"></span>
         </div>
 
-        <form id="deadline-form" class="stack-form">
-          <input type="hidden" id="dl-edit-id" />
-          <input
-            type="text"
-            id="dl-title"
-            placeholder="Subject / Deadline (e.g. OS Lab Report 4)"
-            required
-          />
-          <div class="form-split">
-            <input type="date" id="dl-date" required />
-            <input type="number" id="dl-hours" min="0.5" max="100" step="0.5" placeholder="Required hours (e.g. 6)" required />
-          </div>
-          <div class="form-split">
-            <select id="dl-priority">
-              <option value="3">🔥 High Priority</option>
-              <option value="2" selected>⚡ Medium Priority</option>
-              <option value="1">🌱 Low Priority</option>
-            </select>
-            <span class="input-help">Priority controls which tasks receive available time first.</span>
-          </div>
-          <div class="form-actions">
-            <button type="submit" id="deadline-submit" class="btn btn-neon">+ Add Deadline</button>
-            <button type="button" id="deadline-cancel-edit" class="btn btn-outline hidden">Cancel Edit</button>
-          </div>
-        </form>
-
-        <ul id="deadline-list" class="item-list"></ul>
-      </section>
-
-      <!-- Daily available study capacity -->
-      <section class="card capacity-card">
-        <div class="card-header">
-          <h2>⏱️ Daily Available Time</h2>
-          <span id="capacity-summary" class="badge-progress">0h planned</span>
+        <div class="topbar-right">
+          <button type="button" id="btn-quick-undo" class="btn btn-ghost btn-sm hidden" title="Undo last change">Undo</button>
+          <button type="button" id="btn-quick-reminders" class="btn-icon" title="Reminders" aria-label="Reminders">
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </button>
+          <button type="button" id="btn-quick-focus" class="btn btn-secondary btn-sm" title="Start focus timer">Focus</button>
+          <button type="button" id="btn-quick-add-task" class="btn btn-primary btn-sm">+ New Task</button>
         </div>
-        <p class="helper-text">Set how many hours you can study on a specific day. Days you do not set use the 2-hour default.</p>
-        <form id="capacity-form" class="form-split">
-          <input type="date" id="capacity-date" required />
-          <input type="number" id="capacity-hours" min="0" max="24" step="0.5" placeholder="Available hours" required />
-          <button type="submit" class="btn btn-neon">+ Save Daily Time</button>
-        </form>
-        <p id="today-capacity" class="capacity-highlight"></p>
-        <ul id="capacity-list" class="item-list compact-list"></ul>
-      </section>
+      </header>
 
-      <!-- 2. Interactive Deadline & Study Calendar -->
-      <section class="card">
-        <div class="card-header calendar-nav">
-          <button type="button" id="prev-month" class="btn btn-icon">◀</button>
-          <h2 id="calendar-title">October 2026</h2>
-          <button type="button" id="next-month" class="btn btn-icon">▶</button>
-        </div>
-
-        <div class="calendar-legend">
-          <span class="legend-pill pill-deadline">🎯 Deadline</span>
-          <span class="legend-pill pill-study">📖 Study Block</span>
-        </div>
-
-        <div class="calendar-weekdays">
-          <div>Mon</div>
-          <div>Tue</div>
-          <div>Wed</div>
-          <div>Thu</div>
-          <div>Fri</div>
-          <div>Sat</div>
-          <div>Sun</div>
-        </div>
-
-        <div id="calendar-grid" class="calendar-grid"></div>
-
-        <div class="day-inspector">
-          <h3 id="selected-date-label">Selected Date</h3>
-          <div id="selected-date-content" class="day-inspector-body"></div>
-        </div>
-      </section>
-
-      <!-- 3. Auto-Generated 2-Week Study Plan -->
-      <section class="card">
-        <div class="card-header">
-          <h2>🗓️ Daily Study Plan</h2>
-          <span id="plan-progress" class="badge-progress">0% Completed</span>
-        </div>
-        <div id="study-plan-list" class="study-plan-list"></div>
-      </section>
-
-      <!-- 4. Daily Study Habits -->
-      <section class="card">
-        <div class="card-header">
-          <h2>✅ Daily Study Habits</h2>
-        </div>
-
-        <form id="habit-form" class="inline-form">
-          <input
-            type="text"
-            id="habit-input"
-            placeholder="New daily habit (e.g. 2h Deep Work)"
-            required
-          />
-          <button type="submit" class="btn btn-neon">+ Add</button>
-        </form>
-
-        <ul id="habit-list" class="item-list"></ul>
-      </section>
-    </main>
+      <main id="view-container" class="view-container" tabindex="-1"></main>
+    </div>
   </div>
 
-  <script src="script.js?v=3"></script>
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Quick navigation"></nav>
+
+  <!-- Portals -->
+  <div id="modal-root"></div>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div style="padding:24px;color:#fff;background:#1e1e2e;font-family:sans-serif">
+      Momentum requires JavaScript enabled in your browser.
+    </div>
+  </noscript>
+
+  <script>
+    if (window.location.protocol === "file:") {
+      window.addEventListener("DOMContentLoaded", function () {
+        var c = document.getElementById("view-container");
+        if (c && !c.innerHTML.trim()) {
+          c.innerHTML = '<div style="max-width:560px;margin:60px auto;padding:24px;border:1px solid #333;border-radius:12px;background:#14161c;color:#f1f5f9;font-family:system-ui">' +
+            '<h2 style="margin-bottom:8px">Local Server Needed for ES Modules</h2>' +
+            '<p style="color:#a1a9b8;line-height:1.6">Momentum uses native ES Modules. Open it via GitHub Pages or run <code>python3 -m http.server</code> in this folder and visit <code>http://localhost:8000</code>.</p></div>';
+        }
+      });
+    }
+  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

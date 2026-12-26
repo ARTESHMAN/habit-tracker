@@ -1,0 +1,122 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "css/**"
+      - "js/**"
+      - "icons/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Prepare web bundle (www)
+        run: |
+          mkdir -p /tmp/momentum-app/www
+          cp index.html manifest.json sw.js /tmp/momentum-app/www/
+          cp -r css js icons /tmp/momentum-app/www/
+
+      - name: Initialize Capacitor Android project
+        working-directory: /tmp/momentum-app
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "Momentum" "com.arteshman.momentum" --web-dir www
+          npx cap add android
+
+      - name: Generate Android launcher icons and dark theme
+        working-directory: /tmp/momentum-app
+        run: |
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+
+          src = Image.open("www/icons/icon-512.png").convert("RGBA")
+          src_mask = Image.open("www/icons/icon-maskable-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+
+          sizes = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (icon_px, fg_px) in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              src.resize((icon_px, icon_px), Image.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
+              src.resize((icon_px, icon_px), Image.LANCZOS).save(os.path.join(out_dir, "ic_launcher_round.png"))
+              src_mask.resize((fg_px, fg_px), Image.LANCZOS).save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          with open(bg_xml, "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#08090B</color>\n</resources>\n')
+
+          # Make WebView status bar & background dark obsidian
+          styles_xml = os.path.join(res_dir, "values", "styles.xml")
+          if os.path.exists(styles_xml):
+              with open(styles_xml, "r") as f:
+                  s = f.read()
+              if "android:windowBackground" not in s:
+                  s = s.replace(
+                      "</style>",
+                      '    <item name="android:windowBackground">#08090B</item>\n        <item name="android:statusBarColor">#08090B</item>\n        <item name="android:navigationBarColor">#08090B</item>\n    </style>',
+                      1,
+                  )
+              with open(styles_xml, "w") as f:
+                  f.write(s)
+          PY
+
+      - name: Sync Capacitor & Build APK
+        working-directory: /tmp/momentum-app
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Momentum.apk"
+          ls -lh "$GITHUB_WORKSPACE/Momentum.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-Android-APK
+          path: Momentum.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release (direct phone download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-latest"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" Momentum.apk \
+            --title "Momentum Android App (Latest APK)" \
+            --notes "Offline-ready Android APK for Momentum Personal OS (commit ${GITHUB_SHA::7}). Tap **Momentum.apk** below on your Android phone to download and install." \
+            --latest

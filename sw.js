@@ -1,9 +1,13 @@
-const CACHE_NAME = "momentum-os-v3-4";
+const CACHE_NAME = "momentum-os-v3-5";
 
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
   "./css/variables.css",
   "./css/base.css",
   "./css/layout.css",

@@ -1,16 +1,31 @@
 {
-  "name": "Momentum — Personal RPG Dashboard",
+  "name": "Momentum — Personal OS",
   "short_name": "Momentum",
-  "description": "Local-first Personal RPG Dashboard & Operating System for habits, quests, smart study planning, focus tracking, skill trees, and analytics.",
+  "description": "Offline-first Editorial Personal Productivity OS & RPG Progression Engine.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0D12",
-  "theme_color": "#0B0D12",
+  "orientation": "portrait-primary",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23B7F36B'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='56' fill='%230B0D12' font-family='sans-serif' font-weight='800'>M</text></svg>",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

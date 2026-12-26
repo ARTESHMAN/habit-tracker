@@ -79,6 +79,50 @@ jobs:
           with open(bg_xml, "w") as f:
               f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#08090B</color>\n</resources>\n')
 
+          # Fix Android 15/16 edge-to-edge overlap: apply real system-bar inset padding in MainActivity
+          main_java = "android/app/src/main/java/com/arteshman/momentum/MainActivity.java"
+          if os.path.exists(main_java):
+              java_lines = [
+                  "package com.arteshman.momentum;",
+                  "",
+                  "import android.graphics.Color;",
+                  "import android.os.Bundle;",
+                  "import android.view.View;",
+                  "import androidx.core.graphics.Insets;",
+                  "import androidx.core.view.ViewCompat;",
+                  "import androidx.core.view.WindowCompat;",
+                  "import androidx.core.view.WindowInsetsCompat;",
+                  "import androidx.core.view.WindowInsetsControllerCompat;",
+                  "import com.getcapacitor.BridgeActivity;",
+                  "",
+                  "public class MainActivity extends BridgeActivity {",
+                  "    @Override",
+                  "    protected void onCreate(Bundle savedInstanceState) {",
+                  "        super.onCreate(savedInstanceState);",
+                  '        int bg = Color.parseColor("#08090B");',
+                  "        getWindow().setStatusBarColor(bg);",
+                  "        getWindow().setNavigationBarColor(bg);",
+                  "        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);",
+                  "        WindowInsetsControllerCompat ctrl = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());",
+                  "        if (ctrl != null) {",
+                  "            ctrl.setAppearanceLightStatusBars(false);",
+                  "            ctrl.setAppearanceLightNavigationBars(false);",
+                  "        }",
+                  "        View root = findViewById(android.R.id.content);",
+                  "        if (root != null) {",
+                  "            root.setBackgroundColor(bg);",
+                  "            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {",
+                  "                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());",
+                  "                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);",
+                  "                return WindowInsetsCompat.CONSUMED;",
+                  "            });",
+                  "        }",
+                  "    }",
+                  "}",
+              ]
+              with open(main_java, "w") as f:
+                  f.write("\n".join(java_lines) + "\n")
+
           # Make WebView status bar & background dark obsidian
           styles_xml = os.path.join(res_dir, "values", "styles.xml")
           if os.path.exists(styles_xml):

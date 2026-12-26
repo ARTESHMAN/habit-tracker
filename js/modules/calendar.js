@@ -124,15 +124,25 @@ export function render(container, ctx) {
     const shown = chips.slice(0, maxChips);
     const extra = chips.length - shown.length;
 
+    const dots = [
+      ...items.deadlines.slice(0, 2).map(() => `<span class="cal-dot deadline"></span>`),
+      ...items.sessions.slice(0, 2).map(() => `<span class="cal-dot session"></span>`),
+      ...items.events.slice(0, 2).map(() => `<span class="cal-dot event"></span>`),
+      ...(items.habitsDone.length ? [`<span class="cal-dot habit"></span>`] : [])
+    ].slice(0, 5);
+
     return `
       <div class="cal-cell ${cell.inMonth ? "" : "other-month"} ${iso === today ? "today" : ""} ${iso === calState.selectedISO ? "selected" : ""}" data-cal-date="${iso}" style="${calState.view === "week" ? "min-height:220px" : ""}">
         <div class="cal-cell-top">
           <span class="cal-day-num">${primaryNum}</span>
           <span class="cal-sub-num">${altNum} · ${formatHours(capHrs)}</span>
         </div>
-        ${shown.join("")}
-        ${extra > 0 ? `<div class="text-xs text-muted">+${extra} more</div>` : ""}
-        ${items.habitsDone.length ? `<div class="cal-chip habit">${items.habitsDone.length} habit(s)</div>` : ""}
+        <div class="cal-chips-desktop">
+          ${shown.join("")}
+          ${extra > 0 ? `<div class="text-xs text-muted">+${extra} more</div>` : ""}
+          ${items.habitsDone.length ? `<div class="cal-chip habit">${items.habitsDone.length} habit(s)</div>` : ""}
+        </div>
+        ${dots.length ? `<div class="cal-dots">${dots.join("")}</div>` : ""}
       </div>
     `;
   };
@@ -206,23 +216,25 @@ export function render(container, ctx) {
     </div>
 
     <div class="card mb-2">
-      <div class="row-wrap row-between">
-        <div class="row">
+      <div class="row-wrap row-between cal-toolbar">
+        <div class="row cal-toolbar-nav">
           <button type="button" class="btn-icon" id="cal-prev">${icon("chevron-left", 16)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="cal-today">Today</button>
           <button type="button" class="btn-icon" id="cal-next">${icon("chevron-right", 16)}</button>
-          <strong class="text-sm" style="margin-inline-start:6px">${headerTitle}</strong>
+          <strong class="text-sm cal-month-label">${headerTitle}</strong>
         </div>
 
-        <div class="row-wrap">
+        <div class="row-wrap cal-toolbar-filters">
           <div class="tabs">
             ${["month", "week", "day"].map((v) => `<button type="button" class="tab-btn ${calState.view === v ? "active" : ""}" data-cal-view="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}
           </div>
-          ${Object.entries({ deadlines: "Deadlines", sessions: "Sessions", events: "Events", habits: "Habits" }).map(([k, lbl]) => `
-            <button type="button" class="btn btn-sm ${calState.filters[k] ? "btn-secondary" : "btn-ghost"}" style="padding:4px 9px;font-size:0.72rem;${calState.filters[k] ? "border-color:var(--accent-border);color:var(--text)" : "opacity:.55"}" data-cal-filter-btn="${k}">
-              ${lbl}
-            </button>
-          `).join("")}
+          <div class="row-wrap cal-filter-group">
+            ${Object.entries({ deadlines: "Deadlines", sessions: "Sessions", events: "Events", habits: "Habits" }).map(([k, lbl]) => `
+              <button type="button" class="btn btn-sm ${calState.filters[k] ? "btn-secondary" : "btn-ghost"}" style="padding:4px 9px;font-size:0.72rem;${calState.filters[k] ? "border-color:var(--accent-border);color:var(--text)" : "opacity:.55"}" data-cal-filter-btn="${k}">
+                ${lbl}
+              </button>
+            `).join("")}
+          </div>
         </div>
       </div>
     </div>

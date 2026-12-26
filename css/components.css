@@ -788,6 +788,27 @@ input[type="checkbox"]:checked::after {
 .cal-chip.event { background: var(--accent-soft); color: var(--accent); }
 .cal-chip.habit { color: var(--success); font-family: var(--font-mono); font-size: 0.6rem; }
 
+.cal-dots {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cal-dot.deadline { background: var(--danger); }
+.cal-dot.session { background: var(--accent-2); }
+.cal-dot.event { background: var(--accent); }
+.cal-dot.habit { background: var(--success); }
+
 /* Habit Button & Precision Heatmap */
 .habit-day-btn {
   width: 24px;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "momentum-os-v3-5";
+const CACHE_NAME = "momentum-os-v3-6";
 
 const ASSETS = [
   "./",

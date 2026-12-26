@@ -257,7 +257,7 @@
 }
 
 .topbar {
-  height: var(--topbar-h);
+  min-height: var(--topbar-h);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -266,9 +266,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 32px;
+  gap: 10px;
+  padding: env(safe-area-inset-top, 0px) 32px 0;
 }
+
+.btn-label-short { display: none; }
 
 .topbar-left {
   display: flex;

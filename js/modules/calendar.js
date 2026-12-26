@@ -219,9 +219,9 @@ export function render(container, ctx) {
             ${["month", "week", "day"].map((v) => `<button type="button" class="tab-btn ${calState.view === v ? "active" : ""}" data-cal-view="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}
           </div>
           ${Object.entries({ deadlines: "Deadlines", sessions: "Sessions", events: "Events", habits: "Habits" }).map(([k, lbl]) => `
-            <label class="badge" style="cursor:pointer">
-              <input type="checkbox" style="width:12px;height:12px" data-cal-filter="${k}" ${calState.filters[k] ? "checked" : ""} /> ${lbl}
-            </label>
+            <button type="button" class="btn btn-sm ${calState.filters[k] ? "btn-secondary" : "btn-ghost"}" style="padding:4px 9px;font-size:0.72rem;${calState.filters[k] ? "border-color:var(--accent-border);color:var(--text)" : "opacity:.55"}" data-cal-filter-btn="${k}">
+              ${lbl}
+            </button>
           `).join("")}
         </div>
       </div>
@@ -329,8 +329,12 @@ export function render(container, ctx) {
   container.querySelectorAll("[data-cal-view]").forEach((b) => {
     b.addEventListener("click", () => { calState.view = b.dataset.calView; render(container, ctx); });
   });
-  container.querySelectorAll("[data-cal-filter]").forEach((cb) => {
-    cb.addEventListener("change", () => { calState.filters[cb.dataset.calFilter] = cb.checked; render(container, ctx); });
+  container.querySelectorAll("[data-cal-filter-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.calFilterBtn;
+      calState.filters[key] = !calState.filters[key];
+      render(container, ctx);
+    });
   });
   container.querySelectorAll("[data-cal-date]").forEach((cell) => {
     cell.addEventListener("click", () => {

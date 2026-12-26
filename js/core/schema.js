@@ -48,7 +48,7 @@ export function createDefaultState() {
       appName: "Momentum",
       theme: "dark",           // "dark" | "midnight" | "forest" | "light"
       accent: "lime",
-      radius: "balanced",      // "sharp" | "balanced" | "soft"
+      radius: "sharp",         // "sharp" | "balanced" | "soft"
       sidebarCollapsed: false,
       customAccent: "",
       language: "en",          // "en" | "fa"

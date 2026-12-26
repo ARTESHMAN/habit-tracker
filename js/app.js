@@ -411,7 +411,7 @@ function renderChrome() {
   const lvEl = document.getElementById("sb-level");
   const xpTxt = document.getElementById("sb-xp-text");
   const xpBar = document.getElementById("sb-xp-bar");
-  if (lvPill) lvPill.textContent = String(lv.level);
+  if (lvPill) lvPill.textContent = String(lv.level).padStart(2, "0");
   if (lvEl) lvEl.textContent = `Lv. ${lv.level} · ${lv.title}`;
   if (xpTxt) xpTxt.textContent = `${lv.intoLevel}/${lv.needed}`;
   if (xpBar) xpBar.style.width = `${lv.pct}%`;

@@ -20,12 +20,20 @@ function getGreeting(lang = "en") {
   return "Good night";
 }
 
-function getStatusMessage({ dailyPct, currentStreak, remainingQuests }) {
-  if (dailyPct === 100 && currentStreak > 0) return "All daily objectives cleared. Keep your momentum locked in.";
-  if (dailyPct >= 60) return `Strong progress today. ${remainingQuests} item(s) left to finish clean.`;
-  if (currentStreak >= 7) return `${currentStreak}-day active streak. Protect it with one focused block.`;
-  if (remainingQuests > 0) return `${remainingQuests} active quest(s) waiting. Start with the highest-leverage win.`;
-  return "Fresh slate. Add a habit or quest to start building XP today.";
+function getNextRankTitle(level) {
+  const ladder = [
+    [3, "Builder"],
+    [6, "Practitioner"],
+    [10, "Strategist"],
+    [15, "Architect"],
+    [22, "Master"],
+    [30, "Grandmaster"],
+    [45, "Legend"]
+  ];
+  for (const [lv, name] of ladder) {
+    if (level < lv) return { lv, name };
+  }
+  return { lv: level + 1, name: "Ascendant" };
 }
 
 export function render(container, ctx) {
@@ -39,11 +47,9 @@ export function render(container, ctx) {
     .filter((w) => w.visible !== false);
   const hasWidget = (id) => widgets.some((w) => w.id === id);
 
-  // Core computed metrics from REAL state
+  // Real computed metrics
   const activeTasks = state.tasks.filter((t) => !t.archived && t.status !== "done");
-  const doneTasksTotal = state.tasks.filter((t) => t.status === "done").length;
   const doneTodayTasks = state.tasks.filter((t) => t.status === "done" && (t.completedAt || "").slice(0, 10) === today);
-
   const todaySessions = state.sessions.filter((s) => s.date === today);
   const todayPlannedHours = todaySessions.reduce((s, x) => s + (Number(x.hours) || 0), 0);
   const dailyCapHours = getAvailableUnitsForDate({
@@ -53,59 +59,56 @@ export function render(container, ctx) {
     events: state.events
   }) / 2;
   const remainingCapHours = Math.max(0, Math.round((dailyCapHours - todayPlannedHours) * 10) / 10);
+  const capFillPct = dailyCapHours > 0 ? Math.min(100, Math.round((todayPlannedHours / dailyCapHours) * 100)) : 0;
 
   const dueHabitsToday = state.habits.filter((h) => !h.paused && isHabitDueOnDate(h, today));
   const doneHabitsToday = dueHabitsToday.filter((h) => getHabitProgressOnDate(h, today).completed);
-  const maxCurrentStreak = state.habits.reduce((m, h) => Math.max(m, calculateHabitStreaks(h, today).current), 0);
+  const currentStreak = state.habits.reduce((m, h) => Math.max(m, calculateHabitStreaks(h, today).current), 0);
   const longestStreak = state.habits.reduce((m, h) => Math.max(m, calculateHabitStreaks(h, today).best), 0);
 
-  const totalCompletedQuests = doneTasksTotal + state.habits.reduce((s, h) => s + (h.completedDates || []).length, 0) + state.sessions.filter((x) => x.done).length;
-
-  // Weekly consistency (real habit + task activity over last 7 days)
-  const heatmap64 = buildHeatmapData(state.habits, 64, today);
-  const last7Days = heatmap64.slice(-7);
-  const weeklyConsistency = last7Days.length
-    ? Math.round((last7Days.reduce((s, d) => s + d.ratio, 0) / last7Days.length) * 100)
+  const heatmap = buildHeatmapData(state.habits, 80, today);
+  const activeDaysInWindow = heatmap.filter((c) => c.completed > 0).length;
+  const last7 = heatmap.slice(-7);
+  const weeklyRate = last7.length
+    ? Math.round((last7.reduce((s, d) => s + d.ratio, 0) / last7.length) * 100)
     : 0;
 
   const focusTodayMin = state.focusHistory
     .filter((f) => f.date === today)
     .reduce((sum, f) => sum + (Number(f.actualMin) || 0), 0);
-
+  const focus7Min = state.focusHistory
+    .filter((f) => (f.date || "") >= addDaysISO(today, -6))
+    .reduce((sum, f) => sum + (Number(f.actualMin) || 0), 0);
   const focusMinCfg = Number(state.settings.focusMinutes) || 25;
   const focusXpPreview = Math.max(1, Math.floor(focusMinCfg / 10)) * xpCfg.focusPer10Min;
 
   const levelInfo = getLevelInfo(state.rpg.xp);
+  const nextRank = getNextRankTitle(levelInfo.level);
   const todayXp = getDailyXpEarned(state.rpg, today);
-  const dailyQuests = ensureActiveQuests(state, today).filter((q) => q.type === "daily");
+  const filledSegments = Math.round((levelInfo.pct / 100) * 20);
+  const dailyChallenges = ensureActiveQuests(state, today).filter((q) => q.type === "daily");
 
-  // Overall daily completion %
-  const totalTodayItems = dueHabitsToday.length + todaySessions.length;
-  const doneTodayItems = doneHabitsToday.length + todaySessions.filter((s) => s.done).length;
-  const dailyPct = totalTodayItems > 0
-    ? Math.round((doneTodayItems / totalTodayItems) * 100)
-    : (doneTodayTasks.length > 0 ? 100 : 0);
+  // Single unified daily progress metric (no duplication!)
+  const totalTodayUnits = dueHabitsToday.length + todaySessions.length;
+  const doneTodayUnits = doneHabitsToday.length + todaySessions.filter((s) => s.done).length;
+  const questsDoneLabel = totalTodayUnits > 0
+    ? `${doneTodayUnits} / ${totalTodayUnits} cleared`
+    : `${doneTodayTasks.length} completed today`;
+  const questBarPct = totalTodayUnits > 0 ? Math.round((doneTodayUnits / totalTodayUnits) * 100) : (doneTodayTasks.length ? 100 : 0);
 
-  const remainingQuests = Math.max(0, totalTodayItems - doneTodayItems) + (totalTodayItems === 0 ? activeTasks.length : 0);
-
-  // SVG daily ring math
-  const r = 40;
-  const circ = 2 * Math.PI * r;
-  const dashOffset = circ * (1 - dailyPct / 100);
-
-  // Weekly trend bars (last 7 days)
+  // Weekly 7-day chart series
   const weekBars = [];
   for (let i = 6; i >= 0; i--) {
     const d = addDaysISO(today, -i);
     const ses = state.sessions.filter((s) => s.date === d);
     const planned = ses.reduce((sum, x) => sum + (Number(x.hours) || 0), 0);
     const done = ses.filter((x) => x.done).reduce((sum, x) => sum + (Number(x.hours) || 0), 0);
-    const focusH = state.focusHistory.filter((f) => f.date === d).reduce((sum, f) => sum + (Number(f.actualMin) || 0), 0) / 60;
-    weekBars.push({ date: d, planned, done: Math.max(done, focusH) });
+    const focH = state.focusHistory.filter((f) => f.date === d).reduce((sum, f) => sum + (Number(f.actualMin) || 0), 0) / 60;
+    weekBars.push({ date: d, planned, done: Math.max(done, focH) });
   }
-  const maxBarHrs = Math.max(1, ...weekBars.map((x) => Math.max(x.planned, x.done)));
+  const maxBar = Math.max(1, ...weekBars.map((b) => Math.max(b.planned, b.done)));
 
-  // Skill preview (check prerequisite lock state)
+  // Skills preview
   const skillMap = new Map(state.skills.map((s) => [s.id, s]));
   const previewSkills = state.skills.slice(0, 4).map((sk) => {
     const info = getSkillLevelInfo(sk.xp);
@@ -116,206 +119,144 @@ export function render(container, ctx) {
     return { ...sk, info, unlocked };
   });
 
-  // Upcoming deadlines
   const deadlines = activeTasks
     .filter((t) => t.dueDate)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 4);
 
   const greeting = getGreeting(lang);
-  const statusMsg = getStatusMessage({ dailyPct, currentStreak: maxCurrentStreak, remainingQuests });
-  const appName = state.settings.appName || "Momentum";
+  const dateDisplay = formatDisplayDate(today, calMode, lang);
+  const openAttention = activeTasks.filter((t) => t.dueDate && diffDaysISO(today, t.dueDate) <= 1).length;
 
   container.innerHTML = `
-    <div class="page-header">
+    <!-- Editorial Header (Open Canvas) -->
+    <header class="ed-header">
       <div>
-        <h1>${greeting}</h1>
-        <p>${formatDisplayDate(today, calMode, lang)} — ${escapeHTML(statusMsg)}</p>
+        <h1 class="ed-greeting">${greeting}, <span class="serif-italic">${escapeHTML(dateDisplay)}</span></h1>
+        <div class="ed-subline">
+          <span>${questsDoneLabel}</span>
+          <span class="ed-dot"></span>
+          <span>${formatHours(remainingCapHours)} open today</span>
+          ${openAttention > 0 ? `<span class="ed-dot"></span><span class="text-warning">${openAttention} urgent deadline(s)</span>` : ""}
+        </div>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="dash-customize">${icon("settings", 14)} Widgets</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="dash-build-plan">${icon("sparkles", 14)} Smart Plan</button>
-        <button type="button" class="btn btn-primary btn-sm" id="dash-new-task">${icon("plus", 14)} New Quest</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="dash-customize">${icon("settings", 13)} Layout</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="dash-build-plan">${icon("sparkles", 13)} Auto-Plan</button>
       </div>
-    </div>
+    </header>
 
-    <!-- Hero Centerpiece: Player Status Card + Daily Completion Ring -->
+    <!-- Player Identity Monument (Full-Width Hairline Band, Zero Card Box) -->
     ${hasWidget("kpis") ? `
-      <section class="hero-grid">
-        <div class="player-card">
-          <div class="player-top">
-            <div class="player-identity">
-              <div class="player-emblem">
-                <span class="player-emblem-lv">${levelInfo.level}</span>
-                <span class="player-emblem-lbl">LVL</span>
-              </div>
-              <div>
-                <div class="player-name">${escapeHTML(appName)} · ${escapeHTML(levelInfo.title)}</div>
-                <div class="player-role">${levelInfo.intoLevel} / ${levelInfo.needed} XP to Level ${levelInfo.level + 1}</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-nav="rpg">${icon("trophy", 14)} RPG Profile</button>
-          </div>
-
-          <div>
-            <div class="row-between text-xs mb-1">
-              <span class="text-secondary">Experience Progress</span>
-              <span class="text-accent fw-600 tabular">${levelInfo.pct}% · +${todayXp} XP today</span>
-            </div>
-            <div class="progress-bar lg">
-              <div class="progress-fill" style="width:${levelInfo.pct}%"></div>
-            </div>
-          </div>
-
-          <div class="player-stats-row">
-            <div class="player-stat">
-              <span class="player-stat-label">Total XP</span>
-              <span class="player-stat-val text-accent">${levelInfo.xp.toLocaleString()}</span>
-            </div>
-            <div class="player-stat">
-              <span class="player-stat-label">Current Streak</span>
-              <span class="player-stat-val">${maxCurrentStreak}d</span>
-            </div>
-            <div class="player-stat">
-              <span class="player-stat-label">Longest Streak</span>
-              <span class="player-stat-val">${longestStreak}d</span>
-            </div>
-            <div class="player-stat">
-              <span class="player-stat-label">Capacity Left</span>
-              <span class="player-stat-val text-cyan">${formatHours(remainingCapHours)}</span>
+      <section class="player-band" aria-label="Player progression">
+        <div class="player-monument">
+          <div class="level-numeral">${String(levelInfo.level).padStart(2, "0")}</div>
+          <div class="level-divider"></div>
+          <div class="player-meta-block">
+            <div class="player-rank">${escapeHTML(levelInfo.title)}</div>
+            <div class="player-streak-line">
+              <span>${currentStreak}d streak</span>
+              <span>·</span>
+              <span>best ${longestStreak}d</span>
+              <span>·</span>
+              <span>next rank: ${escapeHTML(nextRank.name)} (Lv.${nextRank.lv})</span>
             </div>
           </div>
         </div>
 
-        <div class="daily-ring-card">
-          <div class="ring-wrap">
-            <svg class="ring-svg" viewBox="0 0 96 96" aria-hidden="true">
-              <circle class="ring-track" cx="48" cy="48" r="${r}"></circle>
-              <circle class="ring-value" cx="48" cy="48" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"></circle>
-            </svg>
-            <div class="ring-center">
-              <span class="ring-pct">${dailyPct}%</span>
-              <span class="ring-sub">Today</span>
+        <div class="player-track-wrap">
+          <div class="xp-telemetry-row">
+            <span class="section-kicker"><span class="k-num">XP</span> PROGRESS TO LEVEL ${levelInfo.level + 1}</span>
+            <div class="row" style="gap:14px">
+              <span class="mono text-xs text-muted">${levelInfo.intoLevel} / ${levelInfo.needed}</span>
+              <span class="xp-total-big">${levelInfo.xp.toLocaleString()} XP</span>
+              ${todayXp > 0 ? `<span class="badge badge-accent">+${todayXp} today</span>` : ""}
             </div>
           </div>
-          <div class="stack" style="gap:6px;min-width:0">
-            <h3>Daily Completion</h3>
-            <p class="text-xs text-secondary">${doneHabitsToday.length}/${dueHabitsToday.length} habits · ${todaySessions.filter((s) => s.done).length}/${todaySessions.length} sessions</p>
-            <p class="text-xs text-muted">${formatMinutes(focusTodayMin)} focused · ${doneTodayTasks.length} task(s) closed</p>
-            <div class="row mt-1">
-              <button type="button" class="btn btn-secondary btn-sm" data-nav="focus">${icon("play", 12)} Start Focus</button>
-            </div>
+          <div class="segmented-track" role="progressbar" aria-valuenow="${levelInfo.pct}" aria-valuemin="0" aria-valuemax="100">
+            ${Array.from({ length: 20 }, (_, i) => `<div class="seg ${i < filledSegments ? "filled" : ""}"></div>`).join("")}
           </div>
-        </div>
-      </section>
-
-      <!-- Progress Overview (4 compact stat cards) -->
-      <section class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label">Today's Completion</span>
-            <span class="kpi-icon-well lime">${icon("target", 14)}</span>
-          </div>
-          <div class="kpi-value">${dailyPct}%</div>
-          <div class="kpi-sub">${doneTodayItems} of ${totalTodayItems || 0} scheduled</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label">Weekly Consistency</span>
-            <span class="kpi-icon-well cyan">${icon("chart", 14)}</span>
-          </div>
-          <div class="kpi-value">${weeklyConsistency}%</div>
-          <div class="kpi-sub">7-day habit adherence</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label">Total Completed</span>
-            <span class="kpi-icon-well">${icon("check-square", 14)}</span>
-          </div>
-          <div class="kpi-value">${totalCompletedQuests}</div>
-          <div class="kpi-sub">${doneTasksTotal} tasks · ${state.sessions.filter((s) => s.done).length} sessions</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label">Current Streak</span>
-            <span class="kpi-icon-well lime">${icon("flame", 14)}</span>
-          </div>
-          <div class="kpi-value">${maxCurrentStreak}d</div>
-          <div class="kpi-sub">Longest: ${longestStreak} days</div>
         </div>
       </section>
     ` : ""}
 
-    <!-- Main Dashboard Bento Grid -->
-    <div class="grid grid-asymmetric">
-      <div class="stack">
-        <!-- Daily Quests (Habits + Priority Tasks) -->
-        ${hasWidget("habits_today") || hasWidget("active_tasks") ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("check-square", 16)} Daily Quests</div>
-              <div class="row">
-                <button type="button" class="btn btn-ghost btn-sm" data-nav="habits">Habits</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-nav="tasks">All Tasks</button>
+    <!-- Open Asymmetric Split Canvas -->
+    <div class="split-canvas">
+      <!-- Primary Column -->
+      <div class="canvas-main">
+        <!-- 01 / Daily Quests -->
+        ${(hasWidget("habits_today") || hasWidget("active_tasks")) ? `
+          <section class="ed-section">
+            <div class="ed-section-head">
+              <span class="section-kicker"><span class="k-num">01</span> DAILY QUESTS</span>
+              <div class="row" style="gap:12px">
+                <span class="mono text-xs text-secondary">${questsDoneLabel}</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav="tasks">View all</button>
               </div>
             </div>
+            ${totalTodayUnits > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${questBarPct}%"></div></div>` : ""}
 
             ${(dueHabitsToday.length === 0 && activeTasks.length === 0) ? renderEmptyState({
               iconName: "sparkles",
-              title: "No daily quests yet",
-              description: "Add a habit or task with an estimated duration to start tracking progress and earning XP.",
-              actionLabel: "Add First Quest",
+              title: "Nothing queued for today",
+              description: "Create a quest with a priority and time estimate, or add a recurring habit to begin earning XP.",
+              actionLabel: "Create First Quest",
               actionAttr: 'id="dash-empty-quest"'
             }) : `
-              <div class="stack" style="gap:8px">
-                ${dueHabitsToday.slice(0, 5).map((h) => {
+              <div class="quest-ledger">
+                ${dueHabitsToday.slice(0, 6).map((h) => {
                   const prog = getHabitProgressOnDate(h, today);
                   const streak = calculateHabitStreaks(h, today);
                   const bonus = Math.min(xpCfg.habitStreakBonusCap, Math.max(0, streak.current) * xpCfg.habitStreakBonusPerDay);
                   return `
-                    <div class="list-row ${prog.completed ? "done" : ""}">
-                      <div class="row-main" style="align-items:center">
-                        <button type="button" class="habit-day-btn ${prog.completed ? "done" : prog.ratio > 0 ? "partial" : ""}" data-dash-toggle-habit="${escapeHTML(h.id)}" aria-label="Toggle habit">${icon("check", 13)}</button>
+                    <div class="quest-row ${prog.completed ? "done" : ""}">
+                      <div class="quest-left">
+                        <button type="button" class="quest-check ${prog.completed ? "done" : ""}" data-dash-toggle-habit="${escapeHTML(h.id)}" aria-label="Toggle habit">${icon("check", 11)}</button>
                         <div style="min-width:0;flex:1">
-                          <div class="row-title truncate">${escapeHTML(h.title)}</div>
-                          <div class="row-meta">
-                            <span class="badge">${escapeHTML(h.category)}</span>
-                            ${h.type !== "binary" ? `<span class="badge badge-info">${prog.value}/${prog.target} ${escapeHTML(h.unit)}</span>` : ""}
-                            <span>${icon("flame", 11)} ${streak.current}${streak.unit || "d"}</span>
+                          <div class="quest-title truncate">${escapeHTML(h.title)}</div>
+                          <div class="quest-sub">
+                            <span>HABIT</span>
+                            <span>·</span>
+                            <span>${escapeHTML(h.category.toUpperCase())}</span>
+                            ${h.type !== "binary" ? `<span>· ${prog.value}/${prog.target} ${escapeHTML(h.unit)}</span>` : ""}
+                            ${streak.current > 0 ? `<span>· ${streak.current}${streak.unit || "d"} streak</span>` : ""}
                           </div>
                         </div>
                       </div>
-                      <span class="xp-chip">+${xpCfg.habitComplete + bonus} XP</span>
+                      <span class="xp-mono">+${xpCfg.habitComplete + bonus}</span>
                     </div>
                   `;
                 }).join("")}
 
                 ${[...activeTasks]
                   .sort((a, b) => (b.priority - a.priority) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999"))
-                  .slice(0, 4)
+                  .slice(0, 5)
                   .map((t) => {
                     const pm = PRIORITY_META[t.priority] || PRIORITY_META[2];
                     const mult = xpCfg.taskPriorityMultiplier?.[t.priority] || 1;
                     const xp = Math.round(xpCfg.taskCompleteBase * mult);
                     const diff = t.dueDate ? diffDaysISO(today, t.dueDate) : null;
                     return `
-                      <div class="list-row">
-                        <div class="row-main" style="align-items:center">
-                          <input type="checkbox" data-dash-complete-task="${escapeHTML(t.id)}" aria-label="Complete quest" />
+                      <div class="quest-row">
+                        <div class="quest-left">
+                          <button type="button" class="quest-check" data-dash-complete-task="${escapeHTML(t.id)}" aria-label="Complete task">${icon("check", 11)}</button>
                           <div style="min-width:0;flex:1">
-                            <div class="row-title truncate">${escapeHTML(t.title)}</div>
-                            <div class="row-meta">
-                              <span class="badge" style="color:${pm.color}">${pm.short}</span>
-                              <span class="badge">${escapeHTML(t.category)}</span>
+                            <div class="quest-title truncate">${escapeHTML(t.title)}</div>
+                            <div class="quest-sub">
+                              <span class="prio-pip" style="background:${pm.color}"></span>
+                              <span>${pm.short}</span>
+                              <span>·</span>
+                              <span>${escapeHTML(t.category.toUpperCase())}</span>
+                              <span>·</span>
                               <span>${formatHours(t.estimatedHours)}</span>
-                              ${diff !== null ? `<span class="${diff < 0 ? "text-danger fw-600" : diff === 0 ? "text-warning fw-600" : ""}">${formatRelativeDays(diff, lang)}</span>` : ""}
+                              ${diff !== null ? `<span class="${diff < 0 ? "text-danger" : diff === 0 ? "text-warning" : ""}">· ${formatRelativeDays(diff, lang).toUpperCase()}</span>` : ""}
                             </div>
                           </div>
                         </div>
-                        <span class="xp-chip">+${xp} XP</span>
+                        <div class="row" style="gap:10px">
+                          <span class="xp-mono">+${xp}</span>
+                          <button type="button" class="btn-icon" style="width:24px;height:24px" data-dash-focus-task="${escapeHTML(t.id)}" title="Focus">${icon("play", 11)}</button>
+                        </div>
                       </div>
                     `;
                   }).join("")}
@@ -324,182 +265,174 @@ export function render(container, ctx) {
           </section>
         ` : ""}
 
-        <!-- GitHub-Style Activity Heatmap -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title">${icon("flame", 16)} Activity Heatmap</div>
-            <div class="heatmap-legend">
-              <span>Less</span>
-              <span class="heatmap-swatch"></span>
-              <span class="heatmap-swatch lv1"></span>
-              <span class="heatmap-swatch lv2"></span>
-              <span class="heatmap-swatch lv3"></span>
-              <span class="heatmap-swatch lv4"></span>
-              <span>More</span>
+        <!-- 02 / Activity Log Heatmap -->
+        <section class="ed-section">
+          <div class="ed-section-head">
+            <span class="section-kicker"><span class="k-num">02</span> ACTIVITY LOG · 80 DAYS</span>
+            <div class="row" style="gap:14px">
+              <span class="mono text-xs text-muted">${activeDaysInWindow} active day(s)</span>
+              <div class="heatmap-legend">
+                <span>0</span>
+                <span class="heatmap-swatch"></span>
+                <span class="heatmap-swatch lv1"></span>
+                <span class="heatmap-swatch lv2"></span>
+                <span class="heatmap-swatch lv3"></span>
+                <span class="heatmap-swatch lv4"></span>
+                <span>MAX</span>
+              </div>
             </div>
           </div>
           <div class="heatmap-grid wide">
-            ${heatmap64.map((cell) => {
+            ${heatmap.map((cell) => {
               const lv = cell.ratio === 0 ? "" : cell.ratio < 0.34 ? "lv1" : cell.ratio < 0.67 ? "lv2" : cell.ratio < 1 ? "lv3" : "lv4";
-              return `<div class="heatmap-cell ${lv}" title="${cell.date}: ${cell.completed}/${cell.total} habits completed"></div>`;
+              return `<div class="heatmap-cell ${lv}" title="${cell.date}: ${cell.completed}/${cell.total} habits"></div>`;
             }).join("")}
           </div>
         </section>
-
-        <!-- Weekly Progress Trend -->
-        ${hasWidget("weekly_progress") ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("chart", 16)} Weekly Trend</div>
-              <button type="button" class="btn btn-ghost btn-sm" data-nav="analytics">Full Analytics</button>
-            </div>
-            <div class="bar-chart">
-              ${weekBars.map((w) => `
-                <div class="bar-col" title="${w.date}: ${formatHours(w.done)} active / ${formatHours(w.planned)} planned">
-                  <div class="bar-pair">
-                    <div class="bar planned" style="height:${w.planned > 0 ? Math.max(6, Math.round((w.planned / maxBarHrs) * 100)) : 2}%"></div>
-                    <div class="bar done" style="height:${w.done > 0 ? Math.max(6, Math.round((w.done / maxBarHrs) * 100)) : 2}%"></div>
-                  </div>
-                  <span class="bar-label">${w.date.slice(8)}</span>
-                </div>
-              `).join("")}
-            </div>
-            <div class="row-between text-xs text-muted">
-              <div class="row">
-                <span class="badge badge-info">Planned</span>
-                <span class="badge badge-accent">Completed</span>
-              </div>
-              <span class="tabular">7-day active: ${formatHours(weekBars.reduce((s, w) => s + w.done, 0))}</span>
-            </div>
-          </section>
-        ` : ""}
       </div>
 
-      <div class="stack">
-        <!-- Focus Timer Quick Widget -->
-        ${hasWidget("focus_quick") ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("timer", 16)} Focus Timer</div>
-              <span class="xp-chip">+${focusXpPreview} XP</span>
-            </div>
-            <div class="row-between" style="padding:8px 0">
-              <div>
-                <div style="font-family:var(--font-display);font-size:2.2rem;font-weight:700;letter-spacing:-0.04em;line-height:1" class="tabular">${String(focusMinCfg).padStart(2, "0")}:00</div>
-                <div class="text-xs text-muted mt-1">Pomodoro · ${formatMinutes(focusTodayMin)} logged today</div>
-              </div>
-              <button type="button" class="btn btn-primary" data-nav="focus">${icon("play", 14)} Launch</button>
-            </div>
-          </section>
-        ` : ""}
-
-        <!-- Today's Scheduled Sessions -->
+      <!-- Right Telemetry Rail -->
+      <aside class="canvas-rail">
+        <!-- Capacity & Timeline -->
         ${hasWidget("today_plan") ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("calendar", 16)} Today's Schedule</div>
-              <button type="button" class="btn btn-ghost btn-sm" data-nav="planner">Planner</button>
+          <div class="rail-block">
+            <div class="row-between">
+              <span class="section-kicker">TODAY'S CAPACITY</span>
+              <button type="button" class="mono text-xs text-muted" data-nav="planner" style="letter-spacing:.06em">PLANNER →</button>
             </div>
-            ${todaySessions.length === 0 ? `<p class="text-sm text-muted">No sessions scheduled today. Run Smart Plan to allocate your available hours automatically.</p>` : `
-              <div class="stack" style="gap:7px">
+            <div class="cap-figure">
+              <span class="cap-big">${formatHours(remainingCapHours)}</span>
+              <span class="mono text-xs text-muted">${formatHours(todayPlannedHours)} / ${formatHours(dailyCapHours)} used</span>
+            </div>
+            <div class="cap-bar"><div class="cap-bar-fill" style="width:${capFillPct}%"></div></div>
+            ${todaySessions.length === 0 ? `<p class="text-xs text-muted mt-1">No sessions blocked today. Click Auto-Plan to generate a conflict-free schedule.</p>` : `
+              <div class="mt-1">
                 ${todaySessions.slice(0, 5).map((s) => `
-                  <div class="list-row ${s.done ? "done" : ""}">
-                    <div class="row-main" style="align-items:center">
-                      <input type="checkbox" ${s.done ? "checked" : ""} data-dash-toggle-session="${escapeHTML(s.id)}" aria-label="Toggle session" />
-                      <div style="min-width:0">
-                        <div class="row-title truncate">${escapeHTML(s.title)}</div>
-                        <div class="row-meta">
-                          ${s.startTime ? `<span>${escapeHTML(s.startTime)}–${escapeHTML(s.endTime)}</span>` : ""}
-                          <span class="badge">${formatHours(s.hours)}</span>
-                          ${s.locked ? `<span class="badge badge-info">${icon("lock", 10)} Locked</span>` : ""}
-                        </div>
-                      </div>
-                    </div>
+                  <div class="tl-row ${s.done ? "done" : ""}">
+                    <span class="tl-time">${s.startTime ? escapeHTML(s.startTime) : "FLEX"}</span>
+                    <span class="truncate">${escapeHTML(s.title)}</span>
+                    <input type="checkbox" ${s.done ? "checked" : ""} data-dash-toggle-session="${escapeHTML(s.id)}" aria-label="Toggle session" />
                   </div>
                 `).join("")}
               </div>
             `}
-          </section>
+          </div>
         ` : ""}
 
-        <!-- Skill Tree Preview -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title">${icon("book", 16)} Skill Tree</div>
-            <button type="button" class="btn btn-ghost btn-sm" data-nav="skills">Open Tree</button>
+        <!-- Minimal Focus Engine Instrument -->
+        ${hasWidget("focus_quick") ? `
+          <div class="rail-block">
+            <div class="row-between">
+              <span class="section-kicker">FOCUS ENGINE</span>
+              <span class="xp-mono">+${focusXpPreview} XP</span>
+            </div>
+            <div class="row-between">
+              <div>
+                <div class="mono" style="font-size:2rem;font-weight:500;letter-spacing:-0.04em;line-height:1">${String(focusMinCfg).padStart(2, "0")}:00</div>
+                <div class="mono text-xs text-muted mt-1">${formatMinutes(focusTodayMin)} logged today</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav="focus">${icon("play", 12)} Start</button>
+            </div>
           </div>
-          ${previewSkills.length === 0 ? `<p class="text-sm text-muted">Create custom skills to visualize progression paths and earn skill-specific XP.</p>` : `
-            <div class="stack" style="gap:8px">
+        ` : ""}
+
+        <!-- Skill Mastery Tracks -->
+        <div class="rail-block">
+          <div class="row-between">
+            <span class="section-kicker">SKILL MASTERY</span>
+            <button type="button" class="mono text-xs text-muted" data-nav="skills" style="letter-spacing:.06em">TREE →</button>
+          </div>
+          ${previewSkills.length === 0 ? `<p class="text-xs text-muted">Define skills to track prerequisites, roadmaps, and XP levels.</p>` : `
+            <div class="stack" style="gap:11px">
               ${previewSkills.map((sk) => `
-                <div class="skill-card ${sk.unlocked ? "" : "locked"}">
-                  <div class="row-between">
-                    <div class="row" style="min-width:0">
-                      ${sk.unlocked ? icon("sparkles", 13, "text-cyan") : icon("lock", 13, "text-muted")}
-                      <strong class="text-sm truncate">${escapeHTML(sk.name)}</strong>
-                    </div>
-                    <span class="badge badge-info">Lv. ${sk.info.level}/${sk.targetLevel}</span>
+                <div class="skill-line ${sk.unlocked ? "" : "locked"}">
+                  <div class="row-between text-xs">
+                    <span class="fw-500 truncate">${escapeHTML(sk.name)}</span>
+                    <span class="mono text-muted">${sk.unlocked ? `LV ${sk.info.level}/${sk.targetLevel}` : "LOCKED"}</span>
                   </div>
-                  <div class="progress-bar">
-                    <div class="progress-fill cyan" style="width:${sk.info.pct}%"></div>
-                  </div>
+                  <div class="progress-bar"><div class="progress-fill cyan" style="width:${sk.info.pct}%"></div></div>
                 </div>
               `).join("")}
             </div>
           `}
-        </section>
-
-        <!-- Daily Challenges / RPG Quests -->
-        ${hasWidget("rpg_card") ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("trophy", 16)} Daily Challenges</div>
-              <button type="button" class="btn btn-ghost btn-sm" data-nav="rpg">All</button>
-            </div>
-            <div class="stack" style="gap:9px">
-              ${dailyQuests.map((q) => {
-                const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-                const ready = q.progress >= q.target && !q.claimed;
-                return `
-                  <div>
-                    <div class="row-between text-xs mb-1">
-                      <span class="text-secondary">${escapeHTML(q.title)}</span>
-                      ${ready
-                        ? `<button type="button" class="btn btn-primary btn-sm" data-claim-quest="${escapeHTML(q.id)}">Claim +${q.rewardXp}</button>`
-                        : `<span class="text-muted tabular">${Math.min(q.progress, q.target)}/${q.target}</span>`}
-                    </div>
-                    <div class="progress-bar"><div class="progress-fill ${q.progress >= q.target ? "success" : ""}" style="width:${pct}%"></div></div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </section>
-        ` : ""}
+        </div>
 
         <!-- Upcoming Deadlines -->
-        ${hasWidget("upcoming_deadlines") && deadlines.length ? `
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title">${icon("calendar", 16)} Upcoming Deadlines</div>
-              <button type="button" class="btn btn-ghost btn-sm" data-nav="calendar">Calendar</button>
+        ${hasWidget("upcoming_deadlines") ? `
+          <div class="rail-block">
+            <div class="row-between">
+              <span class="section-kicker">DEADLINES</span>
+              <button type="button" class="mono text-xs text-muted" data-nav="calendar" style="letter-spacing:.06em">CALENDAR →</button>
             </div>
-            <div class="stack" style="gap:7px">
-              ${deadlines.map((t) => {
-                const diff = diffDaysISO(today, t.dueDate);
-                return `
-                  <div class="list-row">
-                    <div style="min-width:0">
-                      <div class="row-title truncate">${escapeHTML(t.title)}</div>
-                      <div class="row-meta">${formatDisplayDate(t.dueDate, calMode, lang)} · ${formatHours(t.estimatedHours)}</div>
+            ${deadlines.length === 0 ? `<p class="text-xs text-muted">No upcoming dated deadlines.</p>` : `
+              <div>
+                ${deadlines.map((t) => {
+                  const diff = diffDaysISO(today, t.dueDate);
+                  return `
+                    <div class="tl-row">
+                      <span class="tl-time ${diff < 0 ? "text-danger" : diff <= 1 ? "text-warning" : ""}">${formatRelativeDays(diff, lang).toUpperCase()}</span>
+                      <span class="truncate">${escapeHTML(t.title)}</span>
+                      <span class="mono text-xs text-muted">${formatHours(t.estimatedHours)}</span>
                     </div>
-                    <span class="badge ${diff < 0 ? "badge-danger" : diff <= 2 ? "badge-warning" : "badge-info"}">${formatRelativeDays(diff, lang)}</span>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </section>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
         ` : ""}
-      </div>
+      </aside>
     </div>
+
+    <!-- 03 / Weekly Ledger Full-Width Band -->
+    ${(hasWidget("weekly_progress") || hasWidget("rpg_card")) ? `
+      <section class="ledger-band">
+        <div class="ed-section">
+          <div class="ed-section-head">
+            <span class="section-kicker"><span class="k-num">03</span> WEEKLY LEDGER · 7 DAYS</span>
+            <div class="row" style="gap:14px">
+              <span class="mono text-xs text-muted">FOCUS ${formatMinutes(focus7Min)}</span>
+              <span class="mono text-xs text-muted">HABITS ${weeklyRate}%</span>
+              <button type="button" class="mono text-xs text-muted" data-nav="analytics">REPORT →</button>
+            </div>
+          </div>
+          <div class="bar-chart">
+            ${weekBars.map((w) => `
+              <div class="bar-col" title="${w.date}: ${formatHours(w.done)} active / ${formatHours(w.planned)} planned">
+                <div class="bar-pair">
+                  <div class="bar planned" style="height:${w.planned > 0 ? Math.max(6, Math.round((w.planned / maxBar) * 100)) : 2}%"></div>
+                  <div class="bar done" style="height:${w.done > 0 ? Math.max(6, Math.round((w.done / maxBar) * 100)) : 2}%"></div>
+                </div>
+                <span class="bar-label">${w.date.slice(8)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="ed-section">
+          <div class="ed-section-head">
+            <span class="section-kicker">DAILY CHALLENGES</span>
+            <button type="button" class="mono text-xs text-muted" data-nav="rpg">RPG →</button>
+          </div>
+          <div class="stack" style="gap:12px">
+            ${dailyChallenges.map((q) => {
+              const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+              const ready = q.progress >= q.target && !q.claimed;
+              return `
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div class="row-between text-xs">
+                    <span class="text-secondary">${escapeHTML(q.title)}</span>
+                    ${ready
+                      ? `<button type="button" class="btn btn-primary btn-sm" data-claim-quest="${escapeHTML(q.id)}">Claim +${q.rewardXp}</button>`
+                      : `<span class="mono text-muted">${Math.min(q.progress, q.target)}/${q.target}</span>`}
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill ${q.progress >= q.target ? "success" : ""}" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </section>
+    ` : ""}
   `;
 
   // Wire events
@@ -513,11 +446,17 @@ export function render(container, ctx) {
   container.querySelectorAll("[data-dash-toggle-session]").forEach((cb) => {
     cb.addEventListener("change", () => actions.toggleSession(cb.dataset.dashToggleSession));
   });
-  container.querySelectorAll("[data-dash-complete-task]").forEach((cb) => {
-    cb.addEventListener("change", () => actions.completeTask(cb.dataset.dashCompleteTask));
+  container.querySelectorAll("[data-dash-complete-task]").forEach((btn) => {
+    btn.addEventListener("click", () => actions.completeTask(btn.dataset.dashCompleteTask));
   });
   container.querySelectorAll("[data-dash-toggle-habit]").forEach((btn) => {
     btn.addEventListener("click", () => actions.toggleHabitQuick(btn.dataset.dashToggleHabit, today));
+  });
+  container.querySelectorAll("[data-dash-focus-task]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      actions.setFocusTask(btn.dataset.dashFocusTask);
+      navigate("focus");
+    });
   });
   container.querySelectorAll("[data-claim-quest]").forEach((btn) => {
     btn.addEventListener("click", () => actions.claimQuest(btn.dataset.claimQuest));
@@ -525,18 +464,18 @@ export function render(container, ctx) {
 
   container.querySelector("#dash-customize")?.addEventListener("click", () => {
     const labels = {
-      kpis: "Player Status & KPIs",
-      today_plan: "Today's Schedule",
-      upcoming_deadlines: "Upcoming Deadlines",
+      kpis: "Player Identity Band",
+      today_plan: "Capacity & Timeline Rail",
+      upcoming_deadlines: "Deadlines Rail",
       active_tasks: "Daily Quests (Tasks)",
       habits_today: "Daily Quests (Habits)",
       rpg_card: "Daily Challenges",
-      weekly_progress: "Weekly Trend Chart",
-      focus_quick: "Focus Timer Widget"
+      weekly_progress: "Weekly Ledger Chart",
+      focus_quick: "Focus Engine Readout"
     };
     const list = state.settings.dashboardWidgets || DEFAULT_DASHBOARD_WIDGETS;
     openModal({
-      title: "Customize Dashboard Widgets",
+      title: "Configure Dashboard Layout",
       bodyHTML: `<div class="stack" style="gap:2px">${list.map((w) => `
         <label class="switch-row">
           <span class="text-sm">${labels[w.id] || w.id}</span>

@@ -34,12 +34,12 @@ export const DEFAULT_XP_CONFIG = {
 };
 
 export const ACCENT_PRESETS = [
-  { id: "indigo", label: "Indigo", hex: "#6366f1", soft: "rgba(99, 102, 241, 0.16)" },
-  { id: "violet", label: "Violet", hex: "#8b5cf6", soft: "rgba(139, 92, 246, 0.16)" },
-  { id: "emerald", label: "Emerald", hex: "#10b981", soft: "rgba(16, 185, 129, 0.16)" },
-  { id: "cyan", label: "Cyan", hex: "#06b6d4", soft: "rgba(6, 182, 212, 0.16)" },
-  { id: "amber", label: "Amber", hex: "#f59e0b", soft: "rgba(245, 158, 11, 0.16)" },
-  { id: "rose", label: "Rose", hex: "#f43f5e", soft: "rgba(244, 63, 94, 0.16)" }
+  { id: "lime", label: "Electric Lime", hex: "#B7F36B", hover: "#C6F785", ink: "#0B0D12", soft: "rgba(183, 243, 107, 0.11)" },
+  { id: "cyan", label: "Soft Cyan", hex: "#63D8E8", hover: "#7DE1EE", ink: "#0B0D12", soft: "rgba(99, 216, 232, 0.12)" },
+  { id: "emerald", label: "Emerald", hex: "#34D399", hover: "#4AE0A9", ink: "#0B0D12", soft: "rgba(52, 211, 153, 0.12)" },
+  { id: "amber", label: "Warm Amber", hex: "#F2B866", hover: "#F5C682", ink: "#0B0D12", soft: "rgba(242, 184, 102, 0.12)" },
+  { id: "indigo", label: "Indigo", hex: "#818CF8", hover: "#9AA3FA", ink: "#0B0D12", soft: "rgba(129, 140, 248, 0.14)" },
+  { id: "rose", label: "Rose", hex: "#FB7185", hover: "#FC8A9B", ink: "#0B0D12", soft: "rgba(251, 113, 133, 0.13)" }
 ];
 
 export const TASK_STATUSES = [

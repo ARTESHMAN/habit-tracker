@@ -15,7 +15,7 @@ export function render(container, ctx) {
   });
 
   const openProjectModal = (existing = null) => {
-    const p = existing || { title: "", description: "", status: "active", color: "#6366f1", dueDate: "", skillId: "", milestones: [], notes: "" };
+    const p = existing || { title: "", description: "", status: "active", color: "#63D8E8", dueDate: "", skillId: "", milestones: [], notes: "" };
     openModal({
       title: existing ? "Edit Project" : "New Project",
       wide: true,

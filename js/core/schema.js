@@ -47,7 +47,9 @@ export function createDefaultState() {
     settings: {
       appName: "Momentum",
       theme: "dark",           // "dark" | "midnight" | "forest" | "light"
-      accent: "indigo",
+      accent: "lime",
+      radius: "balanced",      // "sharp" | "balanced" | "soft"
+      sidebarCollapsed: false,
       customAccent: "",
       language: "en",          // "en" | "fa"
       calendar: "gregorian",   // "gregorian" | "jalali"

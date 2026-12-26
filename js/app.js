@@ -334,13 +334,17 @@ const actions = {
 function applyAppearance() {
   const s = store.get().settings;
   document.documentElement.setAttribute("data-theme", s.theme || "dark");
+  document.documentElement.setAttribute("data-radius", s.radius || "balanced");
   applyDirection(s.language || "en");
 
   const preset = ACCENT_PRESETS.find((p) => p.id === s.accent) || ACCENT_PRESETS[0];
   document.documentElement.style.setProperty("--accent", preset.hex);
-  document.documentElement.style.setProperty("--accent-hover", preset.hex);
+  document.documentElement.style.setProperty("--accent-hover", preset.hover || preset.hex);
+  document.documentElement.style.setProperty("--accent-ink", preset.ink || "#0B0D12");
   document.documentElement.style.setProperty("--accent-soft", preset.soft);
-  document.documentElement.style.setProperty("--accent-border", preset.hex + "55");
+  document.documentElement.style.setProperty("--accent-border", preset.hex + "47");
+
+  document.getElementById("sidebar")?.classList.toggle("collapsed", Boolean(s.sidebarCollapsed));
 
   const appNameEl = document.getElementById("sidebar-app-name");
   if (appNameEl) appNameEl.textContent = s.appName || "Momentum";
@@ -403,11 +407,13 @@ function renderChrome() {
 
   // XP footer
   const lv = getLevelInfo(state.rpg.xp);
+  const lvPill = document.getElementById("sb-level-pill");
   const lvEl = document.getElementById("sb-level");
   const xpTxt = document.getElementById("sb-xp-text");
   const xpBar = document.getElementById("sb-xp-bar");
+  if (lvPill) lvPill.textContent = String(lv.level);
   if (lvEl) lvEl.textContent = `Lv. ${lv.level} · ${lv.title}`;
-  if (xpTxt) xpTxt.textContent = `${lv.intoLevel} / ${lv.needed} XP`;
+  if (xpTxt) xpTxt.textContent = `${lv.intoLevel}/${lv.needed}`;
   if (xpBar) xpBar.style.width = `${lv.pct}%`;
 
   // Topbar
@@ -458,6 +464,11 @@ function bindGlobalControls() {
     document.getElementById("sidebar-backdrop")?.classList.toggle("open");
   });
   document.getElementById("sidebar-backdrop")?.addEventListener("click", closeMobileSidebar);
+  document.getElementById("btn-sidebar-collapse")?.addEventListener("click", () => {
+    store.update((s) => { s.settings.sidebarCollapsed = !s.settings.sidebarCollapsed; }, { silent: true });
+    applyAppearance();
+  });
+  document.getElementById("sidebar-xp-box")?.addEventListener("click", () => navigate("rpg"));
 
   document.getElementById("btn-quick-add-task")?.addEventListener("click", () => actions.openTaskModal());
   document.getElementById("btn-quick-focus")?.addEventListener("click", () => navigate("focus"));

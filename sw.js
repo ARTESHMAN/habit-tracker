@@ -1,4 +1,4 @@
-const CACHE_NAME = "momentum-os-v3-1";
+const CACHE_NAME = "momentum-os-v3-2";
 
 const ASSETS = [
   "./",
@@ -59,23 +59,22 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first for same-origin app assets so GitHub Pages updates appear immediately,
+// falling back to cache automatically when offline.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
   );
 });

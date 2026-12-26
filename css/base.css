@@ -5,7 +5,7 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -13,10 +13,11 @@ html, body {
   background: var(--bg-app);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-2);
   text-decoration: none;
 }
 
@@ -44,15 +45,17 @@ textarea:focus-visible {
 }
 
 h1, h2, h3, h4 {
+  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  color: var(--text);
 }
 
-h1 { font-size: 1.45rem; }
-h2 { font-size: 1.12rem; }
-h3 { font-size: 0.98rem; }
-h4 { font-size: 0.9rem; }
+h1 { font-size: 1.5rem; font-weight: 700; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 0.96rem; }
+h4 { font-size: 0.88rem; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 .text-muted { color: var(--text-muted); }
@@ -61,8 +64,10 @@ h4 { font-size: 0.9rem; }
 .text-warning { color: var(--warning); }
 .text-danger { color: var(--danger); }
 .text-accent { color: var(--accent); }
+.text-cyan { color: var(--accent-2); }
 .text-sm { font-size: 0.82rem; }
 .text-xs { font-size: 0.74rem; }
+.fw-700 { font-weight: 700; }
 .fw-600 { font-weight: 600; }
 .fw-500 { font-weight: 500; }
 .hidden { display: none !important; }
@@ -84,10 +89,9 @@ h4 { font-size: 0.9rem; }
   vertical-align: middle;
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -95,12 +99,16 @@ h4 { font-size: 0.9rem; }
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: rgba(255, 255, 255, 0.11);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(11, 13, 18, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

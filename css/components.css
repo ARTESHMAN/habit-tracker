@@ -1,19 +1,25 @@
-/* Cards */
+/* ============================================================
+   Surfaces & Cards
+   ============================================================ */
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
+  transition: border-color 0.16s ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card-compact {
-  padding: 13px 14px;
-  gap: 9px;
+  padding: 15px 16px;
+  gap: 10px;
 }
 
 .card-header {
@@ -25,77 +31,281 @@
 }
 
 .card-title {
-  font-size: 0.94rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
   font-weight: 600;
+  letter-spacing: -0.012em;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  color: var(--text);
 }
 
+.card-title .icon {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   Hero / Player Status Card (RPG Centerpiece)
+   ============================================================ */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.player-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+}
+
+.player-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.player-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.player-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.player-emblem-lv {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-emblem-lbl {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.player-name {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.player-role {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.player-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.player-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-stat-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.player-stat-val {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* Daily Completion Ring Card */
+.daily-ring-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--bg-elevated);
+  stroke-width: 8;
+}
+
+.ring-value {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-pct {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-sub {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Compact KPI Cards */
 .kpi-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 14px 15px;
+  padding: 15px 17px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  transition: border-color 0.16s ease;
 }
 
-.kpi-label {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--text-muted);
+.kpi-card:hover {
+  border-color: var(--border-strong);
+}
+
+.kpi-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
-.kpi-value {
-  font-size: 1.48rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-sub {
-  font-size: 0.75rem;
+.kpi-label {
+  font-size: 0.76rem;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
-/* Buttons */
+.kpi-icon-well {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.kpi-icon-well.lime { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
+.kpi-icon-well.cyan { color: var(--accent-2); background: var(--accent-2-soft); border-color: var(--accent-2-border); }
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 13px;
+  padding: 7.5px 13px;
   border-radius: var(--radius-sm);
-  font-size: 0.83rem;
-  font-weight: 500;
+  font-size: 0.82rem;
+  font-weight: 600;
   border: 1px solid transparent;
-  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, color 0.14s ease;
   white-space: nowrap;
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.975);
 }
 
 .btn-sm {
-  padding: 5px 10px;
-  font-size: 0.78rem;
+  padding: 5.5px 10px;
+  font-size: 0.77rem;
 }
 
 .btn-lg {
-  padding: 10px 20px;
-  font-size: 0.92rem;
-  font-weight: 600;
+  padding: 10px 22px;
+  font-size: 0.9rem;
 }
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .btn-primary:hover {
@@ -110,7 +320,11 @@
 
 .btn-secondary:hover {
   border-color: var(--border-strong);
-  background: var(--bg-hover);
+  background: #1F2633;
+}
+
+[data-theme="light"] .btn-secondary:hover {
+  background: #E5E8ED;
 }
 
 .btn-ghost {
@@ -127,7 +341,7 @@
 
 .btn-danger {
   background: var(--danger);
-  color: #fff;
+  color: #0B0D12;
 }
 
 .btn-danger-ghost {
@@ -138,23 +352,23 @@
 
 .btn-danger-ghost:hover {
   background: var(--danger-soft);
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba(242, 114, 114, 0.35);
 }
 
 .btn-icon {
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   display: inline-grid;
   place-items: center;
   color: var(--text-secondary);
   border: 1px solid transparent;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   flex-shrink: 0;
 }
 
 .btn-icon:hover {
-  background: var(--bg-hover);
+  background: var(--bg-elevated);
   color: var(--text);
   border-color: var(--border);
 }
@@ -162,9 +376,12 @@
 .btn-icon.active {
   color: var(--accent);
   background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
-/* Inputs */
+/* ============================================================
+   Inputs & Forms
+   ============================================================ */
 input[type="text"],
 input[type="number"],
 input[type="date"],
@@ -177,10 +394,14 @@ textarea {
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 7px 10px;
-  font-size: 0.85rem;
+  padding: 8px 11px;
+  font-size: 0.84rem;
   color: var(--text);
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+select {
+  cursor: pointer;
 }
 
 textarea {
@@ -194,11 +415,38 @@ input:focus, select:focus, textarea:focus {
   outline: none;
 }
 
+/* Custom sleek checkboxes */
 input[type="checkbox"] {
-  accent-color: var(--accent);
-  width: 15px;
-  height: 15px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  display: inline-grid;
+  place-items: center;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  width: 4.5px;
+  height: 8.5px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg) translate(-0.5px, -0.5px);
 }
 
 .field {
@@ -208,7 +456,7 @@ input[type="checkbox"] {
 }
 
 .field label {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -227,7 +475,7 @@ input[type="checkbox"] {
 
 .search-box {
   position: relative;
-  min-width: 180px;
+  min-width: 190px;
 }
 
 .search-box .icon {
@@ -240,17 +488,19 @@ input[type="checkbox"] {
 }
 
 .search-box input {
-  padding-inline-start: 32px;
+  padding-inline-start: 33px;
 }
 
-/* Badges & Pills */
+/* ============================================================
+   Badges, Pills & Tabs
+   ============================================================ */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.71rem;
+  font-size: 0.69rem;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 7.5px;
   border-radius: var(--radius-pill);
   background: var(--bg-elevated);
   color: var(--text-secondary);
@@ -259,12 +509,11 @@ input[type="checkbox"] {
 }
 
 .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
-.badge-success { background: var(--success-soft); color: var(--success); border-color: rgba(16, 185, 129, 0.3); }
-.badge-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(245, 158, 11, 0.3); }
-.badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
-.badge-info { background: var(--info-soft); color: var(--info); border-color: rgba(59, 130, 246, 0.3); }
+.badge-info { background: var(--accent-2-soft); color: var(--accent-2); border-color: var(--accent-2-border); }
+.badge-success { background: var(--success-soft); color: var(--success); border-color: rgba(126, 231, 135, 0.28); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(242, 184, 102, 0.28); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(242, 114, 114, 0.28); }
 
-/* Tabs */
 .tabs {
   display: inline-flex;
   background: var(--bg-input);
@@ -277,10 +526,10 @@ input[type="checkbox"] {
 
 .tab-btn {
   padding: 5px 11px;
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
-  border-radius: 6px;
+  border-radius: calc(var(--radius-sm) - 2px);
   transition: background 0.14s ease, color 0.14s ease;
   white-space: nowrap;
 }
@@ -292,44 +541,48 @@ input[type="checkbox"] {
 .tab-btn.active {
   background: var(--bg-elevated);
   color: var(--text);
-  box-shadow: var(--shadow-sm);
+  font-weight: 600;
 }
 
-/* Progress Bars */
+/* ============================================================
+   Progress Bars
+   ============================================================ */
 .progress-bar {
   width: 100%;
   height: 6px;
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   border-radius: var(--radius-pill);
   overflow: hidden;
-  border: 1px solid var(--border);
 }
 
 .progress-bar.lg {
-  height: 9px;
+  height: 8px;
 }
 
 .progress-fill {
   height: 100%;
   background: var(--accent);
   border-radius: var(--radius-pill);
-  transition: width 0.25s ease;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.progress-fill.cyan { background: var(--accent-2); }
 .progress-fill.success { background: var(--success); }
 .progress-fill.warning { background: var(--warning); }
 .progress-fill.danger { background: var(--danger); }
 
-/* Lists & Items */
+/* ============================================================
+   Quest & List Rows
+   ============================================================ */
 .list-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 11px;
+  gap: 12px;
+  padding: 11px 13px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 
@@ -338,17 +591,20 @@ input[type="checkbox"] {
 }
 
 .list-row.done {
-  opacity: 0.62;
+  background: var(--bg-input);
+  border-color: var(--border-subtle);
+  opacity: 0.68;
 }
 
 .list-row.done .row-title {
   text-decoration: line-through;
+  color: var(--text-secondary);
 }
 
 .row-main {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
   flex: 1;
 }
@@ -357,6 +613,7 @@ input[type="checkbox"] {
   font-size: 0.87rem;
   font-weight: 500;
   word-break: break-word;
+  color: var(--text);
 }
 
 .row-meta {
@@ -364,37 +621,50 @@ input[type="checkbox"] {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 3px;
-  font-size: 0.74rem;
+  margin-top: 4px;
+  font-size: 0.73rem;
   color: var(--text-muted);
 }
 
 .priority-bar {
   width: 3px;
   align-self: stretch;
-  border-radius: 3px;
+  border-radius: 99px;
   flex-shrink: 0;
 }
 
-/* Kanban Board */
+.xp-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Kanban Board
+   ============================================================ */
 .kanban-board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(235px, 1fr));
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 6px;
 }
 
 .kanban-col {
-  background: var(--bg-input);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 280px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  gap: 9px;
+  min-height: 300px;
+  transition: border-color 0.15s ease;
 }
 
 .kanban-col.drag-over {
@@ -406,55 +676,60 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 4px 6px;
-  font-size: 0.8rem;
+  padding: 2px 2px 6px;
+  font-size: 0.79rem;
   font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .kanban-card {
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px;
+  padding: 11px 12px;
   cursor: grab;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  box-shadow: var(--shadow-sm);
+  gap: 7px;
+  transition: border-color 0.14s ease, transform 0.12s ease;
 }
 
-.kanban-card:active {
-  cursor: grabbing;
+.kanban-card:hover {
+  border-color: var(--border-strong);
 }
 
 .kanban-card.dragging {
   opacity: 0.45;
 }
 
-/* Calendar */
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
-}
-
+/* ============================================================
+   Calendar
+   ============================================================ */
 .cal-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   padding-bottom: 4px;
 }
 
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
 .cal-cell {
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   min-height: 92px;
-  padding: 6px;
+  padding: 7px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -465,7 +740,6 @@ input[type="checkbox"] {
 
 .cal-cell:hover {
   border-color: var(--border-strong);
-  background: var(--bg-hover);
 }
 
 .cal-cell.today {
@@ -478,19 +752,19 @@ input[type="checkbox"] {
 }
 
 .cal-cell.other-month {
-  opacity: 0.35;
+  opacity: 0.3;
+  background: var(--bg-input);
 }
 
 .cal-cell.drag-over {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  border-color: var(--accent-2);
 }
 
 .cal-cell-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
 }
 
 .cal-day-num {
@@ -499,39 +773,48 @@ input[type="checkbox"] {
 }
 
 .cal-sub-num {
-  font-size: 0.64rem;
+  font-size: 0.63rem;
   color: var(--text-muted);
 }
 
 .cal-chip {
-  font-size: 0.66rem;
-  padding: 2px 5px;
+  font-size: 0.65rem;
+  padding: 2px 5.5px;
   border-radius: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 500;
-  cursor: pointer;
 }
 
 .cal-chip.deadline { background: var(--danger-soft); color: var(--danger); }
-.cal-chip.session { background: var(--info-soft); color: var(--info); }
+.cal-chip.session { background: var(--accent-2-soft); color: var(--accent-2); }
 .cal-chip.session.done { background: var(--success-soft); color: var(--success); text-decoration: line-through; }
 .cal-chip.event { background: var(--accent-soft); color: var(--accent); }
 .cal-chip.habit { background: var(--success-soft); color: var(--success); }
 
-/* Habit Matrix & Heatmap */
+/* ============================================================
+   Habit Buttons & GitHub-Style Activity Heatmap
+   ============================================================ */
 .habit-day-btn {
-  width: 26px;
-  height: 26px;
+  width: 27px;
+  height: 27px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: var(--bg-elevated);
+  background: var(--bg-input);
   display: inline-grid;
   place-items: center;
   font-size: 0.7rem;
   color: transparent;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.habit-day-btn:hover {
+  border-color: var(--accent);
+}
+
+.habit-day-btn:active {
+  transform: scale(0.92);
 }
 
 .habit-day-btn.partial {
@@ -541,36 +824,87 @@ input[type="checkbox"] {
 }
 
 .habit-day-btn.done {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .heatmap-grid {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 4px;
+  gap: 5px;
+}
+
+.heatmap-grid.wide {
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .heatmap-cell {
   aspect-ratio: 1;
-  border-radius: 3px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--heat-0);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
-.heatmap-cell.lv1 { background: color-mix(in srgb, var(--accent) 28%, var(--bg-elevated)); }
-.heatmap-cell.lv2 { background: color-mix(in srgb, var(--accent) 52%, var(--bg-elevated)); }
-.heatmap-cell.lv3 { background: color-mix(in srgb, var(--accent) 78%, var(--bg-elevated)); }
-.heatmap-cell.lv4 { background: var(--accent); }
+.heatmap-cell:hover {
+  transform: scale(1.15);
+  border-color: var(--accent);
+}
 
-/* Focus Timer */
+.heatmap-cell.lv1 { background: var(--heat-1); }
+.heatmap-cell.lv2 { background: var(--heat-2); }
+.heatmap-cell.lv3 { background: var(--heat-3); }
+.heatmap-cell.lv4 { background: var(--heat-4); }
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.heatmap-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  background: var(--heat-0);
+}
+
+.heatmap-swatch.lv1 { background: var(--heat-1); }
+.heatmap-swatch.lv2 { background: var(--heat-2); }
+.heatmap-swatch.lv3 { background: var(--heat-3); }
+.heatmap-swatch.lv4 { background: var(--heat-4); }
+
+/* ============================================================
+   Skill Tree Cards
+   ============================================================ */
+.skill-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-card.locked {
+  opacity: 0.58;
+}
+
+/* ============================================================
+   Focus Timer
+   ============================================================ */
 .focus-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 20px 10px;
+  gap: 18px;
+  padding: 28px 16px;
 }
 
 .focus-stage.fullscreen {
@@ -583,8 +917,8 @@ input[type="checkbox"] {
 
 .timer-ring-box {
   position: relative;
-  width: 240px;
-  height: 240px;
+  width: 248px;
+  height: 248px;
 }
 
 .timer-svg {
@@ -596,19 +930,19 @@ input[type="checkbox"] {
 .timer-track {
   fill: none;
   stroke: var(--bg-elevated);
-  stroke-width: 10;
+  stroke-width: 9;
 }
 
 .timer-arc {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 10;
+  stroke-width: 9;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.35s linear;
 }
 
 .timer-arc.break {
-  stroke: var(--success);
+  stroke: var(--accent-2);
 }
 
 .timer-readout {
@@ -621,34 +955,39 @@ input[type="checkbox"] {
 }
 
 .timer-time {
-  font-size: 2.85rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .timer-state {
   font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-top: 2px;
+  color: var(--text-secondary);
+  margin-top: 3px;
 }
 
-/* Charts */
+/* ============================================================
+   Charts
+   ============================================================ */
 .bar-chart {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 8px;
+  gap: 10px;
   align-items: end;
-  height: 160px;
+  height: 162px;
   padding-top: 12px;
+  background-image: linear-gradient(to top, var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 38px;
 }
 
 .bar-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: 100%;
   justify-content: flex-end;
 }
@@ -657,8 +996,8 @@ input[type="checkbox"] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 3px;
-  height: 118px;
+  gap: 4px;
+  height: 122px;
   width: 100%;
 }
 
@@ -667,92 +1006,67 @@ input[type="checkbox"] {
   max-width: 14px;
   border-radius: 4px 4px 2px 2px;
   min-height: 2px;
-  transition: height 0.25s ease;
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bar.planned { background: var(--info-soft); border: 1px solid rgba(59, 130, 246, 0.35); }
+.bar.planned { background: var(--accent-2-soft); border: 1px solid var(--accent-2-border); }
 .bar.done { background: var(--accent); }
 
 .bar-label {
   font-size: 0.68rem;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Alerts & Banners */
+/* ============================================================
+   Alerts, Empty States, Modals & Toasts
+   ============================================================ */
 .callout {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   font-size: 0.82rem;
 }
 
-.callout-warning {
-  background: var(--warning-soft);
-  border-color: rgba(245, 158, 11, 0.35);
-  color: var(--warning);
-}
+.callout-warning { background: var(--warning-soft); border-color: rgba(242, 184, 102, 0.3); color: var(--warning); }
+.callout-danger { background: var(--danger-soft); border-color: rgba(242, 114, 114, 0.3); color: var(--danger); }
+.callout-info { background: var(--accent-2-soft); border-color: var(--accent-2-border); color: var(--accent-2); }
+.callout-success { background: var(--success-soft); border-color: rgba(126, 231, 135, 0.3); color: var(--success); }
 
-.callout-danger {
-  background: var(--danger-soft);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: var(--danger);
-}
-
-.callout-info {
-  background: var(--info-soft);
-  border-color: rgba(59, 130, 246, 0.35);
-  color: var(--info);
-}
-
-.callout-success {
-  background: var(--success-soft);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--success);
-}
-
-/* Empty State */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 28px 16px;
-  gap: 8px;
+  padding: 32px 18px;
+  gap: 9px;
   color: var(--text-muted);
 }
 
 .empty-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  color: var(--text-secondary);
+  color: var(--accent);
 }
 
-.empty-state h4 {
-  color: var(--text);
-}
+.empty-state h4 { color: var(--text); }
+.empty-state p { font-size: 0.82rem; max-width: 340px; }
 
-.empty-state p {
-  font-size: 0.82rem;
-  max-width: 340px;
-}
-
-/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 7, 10, 0.72);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -765,7 +1079,7 @@ input[type="checkbox"] {
 
 .modal-dialog {
   width: 100%;
-  max-width: 520px;
+  max-width: 530px;
   max-height: 90vh;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -774,46 +1088,42 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transform: translateY(8px) scale(0.98);
-  transition: transform 0.16s ease;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal-backdrop.open .modal-dialog {
-  transform: translateY(0) scale(1);
-}
-
+.modal-backdrop.open .modal-dialog { transform: translateY(0) scale(1); }
 .modal-wide { max-width: 720px; }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border);
 }
 
 .modal-body {
-  padding: 16px 18px;
+  padding: 18px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 18px;
+  padding: 13px 20px;
   border-top: 1px solid var(--border);
   background: var(--bg-elevated);
 }
 
-/* Toasts */
 #toast-container {
   position: fixed;
-  bottom: 20px;
-  inset-inline-end: 20px;
+  bottom: 22px;
+  inset-inline-end: 22px;
   z-index: 120;
   display: flex;
   flex-direction: column;
@@ -826,97 +1136,66 @@ input[type="checkbox"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-md);
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   transform: translateY(10px);
   opacity: 0;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
 .toast.toast-in { transform: translateY(0); opacity: 1; }
 .toast.toast-out { transform: translateY(6px); opacity: 0; }
-.toast-success { border-inline-start: 3px solid var(--success); }
+.toast-success { border-inline-start: 3px solid var(--accent); }
 .toast-warning { border-inline-start: 3px solid var(--warning); }
 .toast-error { border-inline-start: 3px solid var(--danger); }
-.toast-info { border-inline-start: 3px solid var(--accent); }
+.toast-info { border-inline-start: 3px solid var(--accent-2); }
 
 .toast-action {
   color: var(--accent);
   font-weight: 600;
-  font-size: 0.78rem;
-  padding: 2px 6px;
+  font-size: 0.77rem;
+  padding: 2px 7px;
   border-radius: 4px;
 }
 
-.toast-action:hover {
-  background: var(--accent-soft);
-}
+.toast-action:hover { background: var(--accent-soft); }
 
-/* Color Swatches */
-.swatch-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.swatch {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.swatch.active {
-  border-color: var(--text);
-  transform: scale(1.1);
-}
-
-/* Switch toggle */
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-/* RPG Boss & Achievement cards */
+/* RPG Boss & Achievements */
 .boss-card {
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-inline-start: 3px solid var(--danger);
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .boss-card.defeated {
-  border-inline-start-color: var(--success);
+  border-inline-start-color: var(--accent);
   opacity: 0.72;
 }
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px;
 }
 
 .ach-card {
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 11px;
+  padding: 12px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  opacity: 0.5;
+  opacity: 0.52;
 }
 
 .ach-card.unlocked {
@@ -929,26 +1208,55 @@ input[type="checkbox"] {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: var(--bg-elevated);
+  background: var(--bg-surface);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  color: var(--text-secondary);
 }
 
 .ach-card.unlocked .ach-icon {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
-/* Note Card */
+.swatch-row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.swatch:hover { transform: scale(1.08); }
+.swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.switch-row:last-child { border-bottom: none; }
+
 .note-card {
-  background: var(--bg-input);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .note-body {
@@ -961,16 +1269,14 @@ input[type="checkbox"] {
 
 .tag {
   font-size: 0.69rem;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
-  background: var(--bg-elevated);
+  background: var(--bg-surface);
   color: var(--text-secondary);
+  border: 1px solid var(--border);
 }
 
-/* File import button */
-.file-label {
-  cursor: pointer;
-}
+.file-label { cursor: pointer; }
 
 .code-preview {
   font-family: var(--font-mono);
@@ -978,7 +1284,7 @@ input[type="checkbox"] {
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px;
+  padding: 11px;
   max-height: 180px;
   overflow: auto;
   white-space: pre-wrap;

@@ -6,7 +6,7 @@ export function render(container, ctx) {
   const { state, store } = ctx;
 
   const openSkillModal = (existing = null) => {
-    const sk = existing || { name: "", category: "Engineering", targetLevel: 10, color: "#8b5cf6", prerequisites: [], roadmap: [], resources: [], notes: "" };
+    const sk = existing || { name: "", category: "Engineering", targetLevel: 10, color: "#63D8E8", prerequisites: [], roadmap: [], resources: [], notes: "" };
     const others = state.skills.filter((x) => !existing || x.id !== existing.id);
 
     openModal({

@@ -1,14 +1,14 @@
 {
-  "name": "Momentum — Personal Operating System",
+  "name": "Momentum — Personal RPG Dashboard",
   "short_name": "Momentum",
-  "description": "Local-first Personal Operating System for habits, tasks, study planning, focus tracking, skills, goals, and RPG progression.",
+  "description": "Local-first Personal RPG Dashboard & Operating System for habits, quests, smart study planning, focus tracking, skill trees, and analytics.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0c0d10",
-  "theme_color": "#6366f1",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-size='56' fill='white' font-family='sans-serif' font-weight='bold'>M</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23B7F36B'/><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='56' fill='%230B0D12' font-family='sans-serif' font-weight='800'>M</text></svg>",
       "sizes": "192x192",
       "type": "image/svg+xml"
     }

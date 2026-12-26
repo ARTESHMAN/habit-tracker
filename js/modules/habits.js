@@ -36,7 +36,7 @@ export function render(container, ctx) {
     const h = existing || {
       title: "", category: "Health", type: "binary", frequency: "daily",
       daysOfWeek: [0, 1, 2, 3, 4, 5, 6], weeklyTarget: 5, targetValue: 1, unit: "",
-      color: "#10b981", paused: false, notes: "", skillId: ""
+      color: "#B7F36B", paused: false, notes: "", skillId: ""
     };
 
     openModal({

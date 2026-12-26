@@ -62,6 +62,14 @@ export function render(container, ctx) {
               <option value="12h" ${state.settings.clockFormat === "12h" ? "selected" : ""}>12-hour (2:30 PM)</option>
             </select>
           </div>
+          <div class="field">
+            <label>Border Radius</label>
+            <select id="st-radius">
+              <option value="sharp" ${state.settings.radius === "sharp" ? "selected" : ""}>Sharp (Compact)</option>
+              <option value="balanced" ${!state.settings.radius || state.settings.radius === "balanced" ? "selected" : ""}>Balanced (Default)</option>
+              <option value="soft" ${state.settings.radius === "soft" ? "selected" : ""}>Soft (Rounded)</option>
+            </select>
+          </div>
         </div>
         <div class="field">
           <label>Accent Color</label>
@@ -146,6 +154,7 @@ export function render(container, ctx) {
       s.settings.language = container.querySelector("#st-lang").value;
       s.settings.calendar = container.querySelector("#st-cal").value;
       s.settings.clockFormat = container.querySelector("#st-clock").value;
+      s.settings.radius = container.querySelector("#st-radius").value;
       s.settings.soundEnabled = container.querySelector("#st-sound").checked;
       s.settings.notifications.deadlines = container.querySelector("#st-n-dl").checked;
       s.settings.notifications.habits = container.querySelector("#st-n-hab").checked;
@@ -157,7 +166,7 @@ export function render(container, ctx) {
     applyAppearance();
   };
 
-  ["#st-app-name", "#st-theme", "#st-lang", "#st-cal", "#st-clock", "#st-sound", "#st-n-dl", "#st-n-hab", "#st-n-foc", "#st-xp-task", "#st-xp-hab", "#st-xp-cap"]
+  ["#st-app-name", "#st-theme", "#st-lang", "#st-cal", "#st-clock", "#st-radius", "#st-sound", "#st-n-dl", "#st-n-hab", "#st-n-foc", "#st-xp-task", "#st-xp-hab", "#st-xp-cap"]
     .forEach((sel) => container.querySelector(sel)?.addEventListener("change", saveAppearance));
 
   container.querySelectorAll("[data-accent]").forEach((sw) => {

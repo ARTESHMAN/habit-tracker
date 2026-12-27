@@ -2,8 +2,8 @@
 
 A modern, offline-first **Personal Operating System & RPG Progression Engine** built with **React 19, TypeScript (strict), Vite, Tailwind CSS v4, Zustand, Recharts, Motion, and Lucide Icons**, plus an **optional FastAPI + SQLAlchemy + OpenAI-compatible/Ollama AI backend** in `server/`.
 
-- **Live Web App (GitHub Pages):** https://arteshman.github.io/habit-tracker/
-- **Android APK (direct install):** https://github.com/ARTESHMAN/habit-tracker/releases/download/android-latest/Momentum.apk
+- **Live Web App (GitHub Pages):** https://arteshman.github.io/momentum-os/
+- **Android APK (direct install):** https://github.com/ARTESHMAN/momentum-os/releases/download/android-latest/Momentum.apk
 
 ---
 

@@ -8,3 +8,10 @@ server/.env
 *.apk
 test-results/
 playwright-report/
+desktop/node_modules/
+desktop/dist/
+desktop/build/
+desktop/release/
+*.exe
+*.deb
+*.pkg.tar.zst

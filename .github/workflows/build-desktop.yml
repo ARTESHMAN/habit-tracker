@@ -1,0 +1,183 @@
+name: Build Desktop Apps (Windows EXE, Debian DEB, Arch pkg.tar.zst)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/desktop-builds]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.ts"
+      - "desktop/**"
+      - ".github/workflows/build-desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Python for icon generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Momentum 2.0 web bundle (dist)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage web bundle and generate Windows icon (.ico)
+        shell: bash
+        run: |
+          mkdir -p desktop/dist desktop/build
+          cp -r dist/. desktop/dist/
+          python -m pip install --quiet pillow
+          python - << 'PY'
+          from PIL import Image
+          src = Image.open("public/icons/icon-512.png").convert("RGBA")
+          src.save(
+              "desktop/build/icon.ico",
+              format="ICO",
+              sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+          )
+          PY
+
+      - name: Build Windows NSIS Setup & Portable EXE
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis portable --x64
+
+      - name: List generated Windows artifacts
+        shell: bash
+        run: ls -lh desktop/release/*.exe
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-Windows-EXE
+          path: |
+            desktop/release/Momentum-*.exe
+          retention-days: 90
+
+  build-linux:
+    name: Linux (.deb & Arch .pkg.tar.zst)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Build Momentum 2.0 web bundle (dist)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage web bundle and generate Linux icons
+        run: |
+          mkdir -p desktop/dist desktop/build/icons
+          cp -r dist/. desktop/dist/
+          python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y -qq python3-pil
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+          src = Image.open("public/icons/icon-512.png").convert("RGBA")
+          os.makedirs("desktop/build/icons", exist_ok=True)
+          for size in (16, 32, 48, 64, 128, 256, 512):
+              src.resize((size, size), Image.LANCZOS).save(f"desktop/build/icons/{size}x{size}.png")
+          PY
+
+      - name: Build Debian/Ubuntu (.deb) and unpacked Linux app
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --linux deb dir --x64
+
+      - name: Build native Arch Linux package (.pkg.tar.zst)
+        run: |
+          mkdir -p /tmp/arch-pkg/icons
+          cp desktop/arch/PKGBUILD /tmp/arch-pkg/PKGBUILD
+          cp desktop/arch/momentum-os.desktop /tmp/arch-pkg/momentum-os.desktop
+          cp -r desktop/release/linux-unpacked /tmp/arch-pkg/linux-unpacked
+          cp desktop/build/icons/*.png /tmp/arch-pkg/icons/
+          docker run --rm -v /tmp/arch-pkg:/work archlinux:latest bash -euo pipefail -c '
+            pacman -Syu --noconfirm --needed base-devel
+            useradd -m builder
+            chown -R builder:builder /work
+            su - builder -c "cd /work && PKGEXT=.pkg.tar.zst makepkg -f --nodeps --skipinteg"
+          '
+          PKG_FILE=$(ls /tmp/arch-pkg/momentum-os-*.pkg.tar.zst | head -n 1)
+          cp "$PKG_FILE" desktop/release/
+          cp desktop/arch/PKGBUILD desktop/release/PKGBUILD
+
+      - name: List generated Linux artifacts
+        run: |
+          ls -lh desktop/release/*.deb desktop/release/*.pkg.tar.zst desktop/release/PKGBUILD
+
+      - name: Upload Debian (.deb) artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-Linux-DEB
+          path: desktop/release/*.deb
+          retention-days: 90
+
+      - name: Upload Arch Linux (.pkg.tar.zst) artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-Linux-Arch
+          path: |
+            desktop/release/*.pkg.tar.zst
+            desktop/release/PKGBUILD
+          retention-days: 90
+
+  publish-release:
+    name: Publish Desktop Release
+    if: github.ref == 'refs/heads/main'
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Flatten release assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f -exec cp {} release-assets/ \;
+          ls -lh release-assets/
+
+      - name: Publish to GitHub Release (desktop-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "desktop-latest" --yes --cleanup-tag || true
+          NOTES="Momentum 2.0 (React + TypeScript + Electron) offline desktop builds (commit ${GITHUB_SHA::7}).
+
+          - **Windows:** Momentum-2.0.0-Setup.exe (installer) or Momentum-2.0.0-Portable.exe (portable)
+          - **Debian / Ubuntu:** \`sudo apt install ./momentum-os_2.0.0_amd64.deb\`
+          - **Arch Linux:** \`sudo pacman -U momentum-os-2.0.0-1-x86_64.pkg.tar.zst\`"
+          gh release create "desktop-latest" release-assets/* \
+            --title "Momentum 2.0 Desktop Apps (EXE, DEB, Arch)" \
+            --notes "$NOTES"

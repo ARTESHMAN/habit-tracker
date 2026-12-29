@@ -1,0 +1,34 @@
+# Maintainer: Ali Moghaddam <alimoghaddam5966@gmail.com>
+pkgname=momentum-os
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Momentum 2.0 — Offline-first Personal Operating System & RPG habit progression engine"
+arch=('x86_64')
+url="https://github.com/ARTESHMAN/momentum-os"
+license=('MIT')
+depends=('alsa-lib' 'gtk3' 'libnotify' 'libxss' 'libxtst' 'nss' 'util-linux-libs')
+optdepends=('libappindicator-gtk3: system tray indicator support')
+options=('!strip' '!debug')
+
+package() {
+  install -d "${pkgdir}/opt/${pkgname}"
+  cp -a "${startdir}/linux-unpacked/." "${pkgdir}/opt/${pkgname}/"
+
+  # Setuid sandbox permission if present
+  if [[ -f "${pkgdir}/opt/${pkgname}/chrome-sandbox" ]]; then
+    chmod 4755 "${pkgdir}/opt/${pkgname}/chrome-sandbox"
+  fi
+
+  install -d "${pkgdir}/usr/bin"
+  ln -sf "/opt/${pkgname}/momentum-os" "${pkgdir}/usr/bin/momentum-os"
+
+  install -Dm644 "${startdir}/momentum-os.desktop" \
+    "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+
+  for size in 16 32 48 64 128 256 512; do
+    if [[ -f "${startdir}/icons/${size}x${size}.png" ]]; then
+      install -Dm644 "${startdir}/icons/${size}x${size}.png" \
+        "${pkgdir}/usr/share/icons/hicolor/${size}x${size}/apps/${pkgname}.png"
+    fi
+  done
+}

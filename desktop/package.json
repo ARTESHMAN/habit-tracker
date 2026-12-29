@@ -1,0 +1,89 @@
+{
+  "name": "momentum-os",
+  "productName": "Momentum",
+  "version": "2.0.0",
+  "description": "Momentum 2.0 — Offline-first Personal Operating System & RPG Progression Engine",
+  "author": {
+    "name": "Ali Moghaddam",
+    "email": "alimoghaddam5966@gmail.com"
+  },
+  "homepage": "https://github.com/ARTESHMAN/momentum-os",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable --x64",
+    "build:deb": "electron-builder --linux deb --x64",
+    "build:linux-dir": "electron-builder --linux dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.arteshman.momentum",
+    "productName": "Momentum",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Momentum-${version}-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Momentum"
+    },
+    "portable": {
+      "artifactName": "Momentum-${version}-Portable.exe"
+    },
+    "linux": {
+      "icon": "build/icons",
+      "category": "Office",
+      "maintainer": "Ali Moghaddam <alimoghaddam5966@gmail.com>",
+      "synopsis": "Offline-first Personal OS & RPG habit progression engine",
+      "description": "Momentum 2.0 is an offline-first Personal Operating System and RPG habit progression engine built with React 19, TypeScript, Vite, and Tailwind CSS v4.",
+      "executableName": "momentum-os",
+      "desktop": {
+        "entry": {
+          "Name": "Momentum",
+          "Comment": "Offline-first Personal OS & RPG habit progression engine",
+          "Categories": "Office;Utility;",
+          "StartupWMClass": "Momentum"
+        }
+      },
+      "target": [
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "deb": {
+      "artifactName": "momentum-os_${version}_${arch}.deb",
+      "packageCategory": "utils"
+    }
+  }
+}

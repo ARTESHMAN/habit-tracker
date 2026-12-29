@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Momentum
+Comment=Offline-first Personal OS & RPG habit progression engine
+Exec=/usr/bin/momentum-os %U
+Terminal=false
+Type=Application
+Icon=momentum-os
+StartupWMClass=Momentum
+Categories=Office;Utility;
